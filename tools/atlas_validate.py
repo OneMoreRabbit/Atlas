@@ -227,21 +227,25 @@ def responds_to_index(slug: str) -> dict:
     A component's obligations are then computed, not remembered — the same shape as
     pinned-vs-latest drift (decisions/0004, from an agent-skeleton field finding).
     Archived responses still count: an answer that was later superseded was still given.
+    When several documents answer one need, a live one is named before an archived one,
+    and the highest version among them (1.36.3, dprox, hub #17596: the view named an
+    archived 0.1 while the live 0.2 answered the same need).
     """
-    index = {}
+    best = {}
     for p in sorted(ROOT.glob(f"components/{slug}/docs/provides/**/*.md")):
         fm = parse_frontmatter(p)
         val = fm.get("responds_to") or fm.get("responds-to") or fm.get("addresses") or fm.get("answers")
         if val is None:
             continue
+        rank = ("archive" not in p.relative_to(ROOT).parts, version_tuple(fm.get("version", 0)))
         refs = val if isinstance(val, list) else [val]
         for ref in refs:
             # canonical form is a vault-relative path; free-text mentions still resolve,
             # so existing documents keep working without a migration
             stem = ref_stem(ref)
-            if stem:
-                index.setdefault(stem, p)
-    return index
+            if stem and (stem not in best or rank > best[stem][0]):
+                best[stem] = (rank, p)
+    return {stem: p for stem, (_, p) in best.items()}
 
 
 def decisions_responds_index() -> dict:
@@ -1135,13 +1139,15 @@ def archived_link_warnings() -> list[str]:
     owner never sees the archival, so the VAULT checks it. A live doc wiki-linking a doc
     that now lives under archive/ warns, unless the link carries the declared historical
     spelling `[[name]] **(archived)**`."""
-    archived = {p.stem for p in ROOT.rglob("archive/*.md")}
+    # every depth under archive/: dated subfolders such as archive/triage-2026-07/ were
+    # missed until 1.36.3 (agent-eco, hub #17547: 43 archived documents not seen)
+    archived = {p.stem for p in ROOT.rglob("archive/**/*.md")}
     if not archived:
         return []
     warns = []
     for p in sorted(ROOT.rglob("*.md")):
         rel = p.relative_to(ROOT).as_posix()
-        if "/archive/" in rel or rel.startswith(("reference/", "generated/", "_triage/")):
+        if "archive" in p.relative_to(ROOT).parts or rel.startswith(("reference/", "generated/", "_triage/")):
             continue
         try:
             body = p.read_text(encoding="utf-8")

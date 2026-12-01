@@ -362,8 +362,12 @@ updated: 2026-09-13
 #   yet run on a real seat. Release notes rule 5: an Action that needs a person at a
 #   seat says so with the count. Bridge threads are named YYYY-MM-DD-<topic>.md by
 #   the day they are created (operator, hub #16929): bridge-init.md rule 2 and a
-#   one-time rename of older threads by the arch seat; nothing checks it. No seat
-#   script changed.
+#   one-time rename of older threads by the arch seat; nothing checks it. The
+#   archived link check reads archive/ at every depth: a document in a dated
+#   subfolder such as archive/triage-2026-07/ was not seen, so links to it read as
+#   clean (agent-eco, hub #17547). The needs view names a live answer before an
+#   archived one, and the highest version (dprox, hub #17596). Both in
+#   tools/atlas_validate.py, which a vault reads at its pin. No seat script changed.
 # 1.36.2 (2026-11-18): two faults reported in the 1.36 rollout. (1) The release notes
 #   check skips a tag with a suffix: on the work branch, after a release that had a
 #   candidate, the nearest tag is the candidate and the briefing asked for its heading
