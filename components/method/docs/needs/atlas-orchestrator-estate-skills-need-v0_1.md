@@ -80,5 +80,5 @@ on real seats.
 - `skills.md` had a temporary section that sent seats to you by need. Deleted on
   2026-11-18, when you said the estate-skills seat answers on the hub (hub #15418).
 
-The discussion and the designs are in `Nav-Atlas/_bridge/threads/`:
-`skills-and-memory-decisions-2026-11-18.md` and `atlas-1-35-10-design.md`.
+The decisions are in `Nav-Atlas/_bridge/threads/2026-11-18-skills-and-memory-decisions.md`.
+The design, now built, is in `Nav-Atlas/_bridge/archive/2026-11-18-atlas-1-35-10-design.md`.
