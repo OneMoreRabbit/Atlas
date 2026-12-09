@@ -9,7 +9,7 @@ updated: 2026-12-09
 **TL;DR:** released is **v1.36.2** (2026-11-18). The estate is pinned 1.36.1. **1.36.3
 is prepared on `dev` and not released**: the operator holds it and means to release at
 the end of the week of 2026-12-09. A draft entry at the top of `release-notes.md` says
-what it holds. Nothing is being built for memory. Three decisions wait for the
+what it holds. Nothing is being built for memory. Four decisions wait for the
 operator; they are in `Nav-Atlas/_bridge/tasks.md`.
 
 ## Where things stand
@@ -83,6 +83,14 @@ The same list, in plain words, is in `Nav-Atlas/_bridge/tasks.md`.
    (`Nav-Atlas/_bridge/threads/2026-11-17-method-ci-all-tests.md`).
 4. **Nav-AgentEco credentials**: rotate the three the scan found. He asked for more
    detail, 2026-12-09; it is on the bridge.
+
+5. **The operational seat and the project orchestrator** (operator's decision of
+   2026-12-09, orchestrator hub #18067): design only, in
+   `Nav-Atlas/_bridge/threads/2026-12-09-project-orchestrator-and-operational-role.md`.
+   Four yes or no questions: build both without memory as 1.37.0 after 1.36.3; the
+   address `<project>.orchestrator`; the project orchestrator owns the vault's shared
+   files where there is no arch seat; ARC GIS as the first operational seat. Nothing is
+   built before his yes.
 
 Decided on 2026-12-09 and closed: the three needs from projects (built, table above);
 root `.gitignore` (an arch seat may change any file in its vaults); version numbering
