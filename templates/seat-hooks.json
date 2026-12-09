@@ -31,7 +31,7 @@
         ["prompt", "atlas-style.sh"]
       ],
       "briefing": "# ATLAS-CONTEXT",
-      "scope": "In the project vault, write anything except product/**. In the Nav vault, write only _bridge/** and _inbox/archive/**.",
+      "scope": "In the project vault, write anything except product/**. In the Nav vault, write any file except _gps/** and an item in _inbox/.",
       "allowed": "architecture/atlas-verify.md",
       "refused": "product/atlas-verify.md"
     },

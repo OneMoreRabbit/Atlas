@@ -9,8 +9,9 @@ updated: 2026-12-09
 **TL;DR:** released is **v1.36.2** (2026-11-18). The estate is pinned 1.36.1. **1.36.3
 is prepared on `dev` and not released**: the operator holds it and means to release at
 the end of the week of 2026-12-09. A draft entry at the top of `release-notes.md` says
-what it holds. Nothing is being built for memory. Four decisions wait for the
-operator; they are in `Nav-Atlas/_bridge/tasks.md`.
+what it holds. **1.37.0, the two new kinds of seat, is built on the side branch
+`roles-1.37.0`**: not merged, not released. Nothing is being built for memory. Five
+items wait for the operator; they are in `Nav-Atlas/_bridge/tasks.md`.
 
 ## Where things stand
 
@@ -68,6 +69,28 @@ What a vault does when it pins 1.36.3 from 1.36.1, with no person at any seat:
   `scripts/atlas-context.sh` and `.claude/commands/atlas-publish.md`.
 - Product seat and test seat: nothing.
 
+## 1.37.0, built on the side branch `roles-1.37.0`, not merged, not released
+
+The operational seat and the project orchestrator, with no memory. A draft entry at
+the top of `release-notes.md` on that branch says what it holds. Setup pages there:
+`operational-init.md`, `project-orchestrator-init.md`.
+
+- Built to two answers the operator has not given yet, his to overturn: the address
+  `<project>.orchestrator`, and a project with no arch seat setting its project
+  orchestrator up as arch seat too.
+- Tested here: both installs, the install of one seat with both roles, the installer's
+  refusals, both briefings, both write guards (`tools/tests/test_named_roles.py`).
+- Not proved: neither role has run on a real seat. Each runs end to end on one real
+  seat before the release.
+- Meant to go out with the estate's new seat and comms versions (agent-seat 2.9.x,
+  agent-comms 2.9.13). Waiting on agent-eco.arch: which agent-comms version carries
+  the address role `orchestrator`. Waiting on the estate orchestrator: its page on
+  asking for a seat, `estate-manage-seat-request`.
+- Agreed for the estate's job that builds a Codex seat (hub #18148): `seat prepare`,
+  then `codex_trust.py` report and `--record` if not ready, then seat start.
+- Before the release: merge `dev` into the branch after 1.36.3 is cut, the operator's
+  word, then the same steps as any release.
+
 ## Waits for the operator
 
 The same list, in plain words, is in `Nav-Atlas/_bridge/tasks.md`.
@@ -85,12 +108,10 @@ The same list, in plain words, is in `Nav-Atlas/_bridge/tasks.md`.
    detail, 2026-12-09; it is on the bridge.
 
 5. **The operational seat and the project orchestrator** (operator's decision of
-   2026-12-09, orchestrator hub #18067): design only, in
+   2026-12-09, orchestrator hub #18067, #18119, #18128). The design is in
    `Nav-Atlas/_bridge/threads/2026-12-09-project-orchestrator-and-operational-role.md`.
-   Four yes or no questions: build both without memory as 1.37.0 after 1.36.3; the
-   address `<project>.orchestrator`; the project orchestrator owns the vault's shared
-   files where there is no arch seat; ARC GIS as the first operational seat. Nothing is
-   built before his yes.
+   Six questions wait for him, in `Nav-Atlas/_bridge/tasks.md`. See the next section
+   for what is built.
 
 Decided on 2026-12-09 and closed: the three needs from projects (built, table above);
 root `.gitignore` (an arch seat may change any file in its vaults); version numbering
@@ -125,6 +146,9 @@ architecture is in place.
   sixteen ready (hub #15993, #15995). On 2026-12-09 agent-skeleton and agent-comms,
   not ready then, read ready with the tool from `dev` at `3b6da94` (hub #18037), and so
   did arc-gis arch (hub #18040). No seat on that list is left.
+- Codex 0.166.0: `tools/tests/test_codex_trust.py` passes on it, run by agent-seat on
+  the agent-skeleton seat with scratch folders, Atlas `dev` at `eedaab9` (hub #18173,
+  2026-12-09). This container still has 0.160.0.
 - Not proved: the record step on a real seat; a write inside the scope landing, because
   this container cannot start Codex's sandbox; the briefing after a compaction.
 - Not built: the estate's install and upgrade steps do not call the tool yet. That play
