@@ -1,7 +1,7 @@
 ---
 title: "Architecture-Above-Code (AAC) — the method"
 interface: aac-method
-version: "1.36"       # quoted: unquoted 1.10 would be the YAML float 1.1
+version: "1.37"       # quoted: unquoted 1.10 would be the YAML float 1.1
 status: active
 updated: 2026-09-13
 # 2026-07-03 pre-release amendments (v1.0 was never committed/adopted, so amended in place):
@@ -349,6 +349,20 @@ updated: 2026-09-13
 #   issue before building; test against the REAL environment, never a fixture. Plus a
 #   standing house-style directive (plain English, concise, no coined terms) injected in
 #   every briefing. §6; component-init; arch-seat.
+# 1.37.0 (PREPARED, NOT RELEASED; operator 2026-12-09, orchestrator hub #18067, #18119):
+#   TWO NEW ROLES. (1) The OPERATIONAL seat: role: operational in the io-graph, no code
+#   repository, address <project>.component.<name>, writes its own folder only;
+#   atlas_init --operational --component <name>; operational-init.md. It ships with no
+#   memory. (2) The PROJECT ORCHESTRATOR: role: orchestrator, at most one per project,
+#   address <project>.orchestrator; creates and looks after the seats of one project by
+#   pull request to the estate, holds no keys, never removes a seat; writes its own
+#   folder, the io-graph and the first card of a seat it creates; atlas_init
+#   --orchestrator, with --arch for a seat that is both; project-orchestrator-init.md.
+#   The estate's one orchestrator is now called the estate orchestrator where the two
+#   could be confused. The component write guard accepts the two role words. §3
+#   (addressing), §4 (io-graph), §10; templates/operational-seat/,
+#   templates/orchestrator-seat/; templates/seat-hooks.json; tools/atlas_init.py;
+#   tools/atlas_validate.py.
 # 1.36.3 (PREPARED, NOT RELEASED): Codex trust steps are done by a person from a
 #   shell; a session never restarts itself (estate-directory, hub #15932).
 #   Codex reads the hook file only in a trusted folder: step 1 says to trust the
@@ -1265,7 +1279,11 @@ components/<slug>/
 > (`orchestrator.arch`, `labs.product`) or `<project>.component.<name>` for a
 > repository-owning component (`agent-eco.component.agent-seat`). A **role is a
 > component that owns no repository** (`role:` in the io-graph: `component` |
-> `architect` | `product` | `review`; absent means component). Every component's —
+> `architect` | `product` | `review`; absent means component). Two more since 1.37.0:
+> `operational`, a seat that does work for a business, which owns no repository but
+> keeps the three-part address `<project>.component.<name>` because a project may have
+> many; and `orchestrator`, the project orchestrator, `<project>.orchestrator`, at most
+> one per project (§10). Every component's —
 > and every role's — contracts live in `components/<name>/docs/{needs,provides}`;
 > **vault-root `needs/` and `provides/` are retired** (storage said "the vault", the
 > frontmatter said `<project>-arch`, and the method carried a branch to paper over
@@ -1694,12 +1712,16 @@ project: <name>                # REQUIRED (1.30.3): the estate spelling of this 
 components:
   - component: agent-image     # the addressable name (was `slug:` — accepted until every
                                # vault migrates; the migration report tracks it)
-    role: component            # component | architect | product | review (1.30.3).
+    role: component            # component | architect | product | review (1.30.3) |
+                               # test (1.30.10) | operational | orchestrator (1.37.0).
                                # Absent = component. A non-component role owns NO
                                # repository and takes a two-segment address
                                # (<project>.<role>); its contracts, if any, live in
                                # components/<name>/docs/ like anyone's (template:
-                               # templates/role-component.md)
+                               # templates/role-component.md). The exception is
+                               # operational: no repository, but the address stays
+                               # <project>.component.<name>. At most one entry may
+                               # say orchestrator.
     name: Agent Image
     description: what it is    # prose home (the old prose `role:` field renamed)
     maturity: 0.2
@@ -2444,7 +2466,7 @@ repo, checksum-verified against the pinned method version by `atlas-sync.sh`.
 ## 10. The seat model — who sits where, and how an estate grows
 
 A **seat** is one agent with a standing role, a working directory, declared credentials,
-and the hooks that make its protocol mechanical. Five seat types and one human:
+and the hooks that make its protocol mechanical. Seven seat types and one human:
 
 | Seat | Owns / writes | Reads | Credentials | Defined by |
 |---|---|---|---|---|
@@ -2453,7 +2475,9 @@ and the hooks that make its protocol mechanical. Five seat types and one human:
 | **component** — per component; may hold several repos | its code repo(s) and `components/<slug>/**` outbox (via guarded PRs) | its `ATLAS-CONTEXT.md` — never the wider vault | its repos' write + outbox path | `SLUG` in a wired repo's `.atlas.conf`; `atlas_init --slug` |
 | **both-hats** — a single-seat project | the union: outbox + `architecture/**` + own edges | as arch | as both, one identity | `ATLAS_ROLE="both"`; transitional — the §9 migration is the exit |
 | **product** — OPTIONAL, per project (`product:` in the io-graph) | `product/**` in the vault; `_gps/**` in the Nav vault (the product↔operator lane) — nothing else in either | the bridge (direction), evidence (users, data, the running product), the vault | vault write scoped to `product/` + a Nav PAT scoped to the project's Nav repo, `_gps/` only | `atlas_init --product`; declared in the io-graph |
-| **orchestrator** — at most one per ESTATE | its own project's vault (as a both-hats seat of the estate project) + the estate services it delivers | every repo it serves (org read); machine access to every seat (SSH) | **the widest in the estate**: org-scoped tokens it mints and rotates for everyone else; infrastructure access | its service contract, below |
+| **operational** — per job a business needs done; no code repository (`role: operational`, 1.37.0) | its own folder `components/<name>/**` in the vault; `_bridge/**` in the Nav vault | its briefing, its card and its job pages | what its work needs, granted by the estate; none from the method | `atlas_init --operational --component <name>`; declared in the io-graph |
+| **project orchestrator** — OPTIONAL, at most one per project (`role: orchestrator`, 1.37.0) | its own folder, `registry/io-graph.yml`, and the first card of a seat it creates; the Nav vault as the arch seat; pull requests to its project's seat file in the estate's ansible repo | the vault, the bridge, the estate's page on asking for a seat | vault write + the right to open that pull request; **no keys, no machine access** | `atlas_init --orchestrator` (with `--arch` for a seat that is both); declared in the io-graph |
+| **estate orchestrator** — at most one per ESTATE | its own project's vault (as a both-hats seat of the estate project) + the estate services it delivers | every repo it serves (org read); machine access to every seat (SSH) | **the widest in the estate**: org-scoped tokens it mints and rotates for everyone else; infrastructure access | its service contract, below |
 
 **The product seat holds the what-and-why; the arch seat holds the how** (1.28.9,
 optional per project — declare `product: {enabled: true}` in the io-graph or the seat
@@ -2530,6 +2554,55 @@ exiting 0). Read access: as broad as the arch seat's read token — it must see 
 component to test it. A defect it finds travels as an ordinary need to the owning
 component. A project without a `role: test` entry has no test seat.
 
+**The operational seat: work for a business, no code** (1.37.0, operator 2026-12-09).
+A component with no repository, `role: operational` in the io-graph. It is addressed
+as `<project>.component.<name>` like any component, because a project may have many.
+Its card, `components/<name>/component.md`, says what it is for and names the person it
+answers to. Each regular job is one page of numbered steps in
+`components/<name>/docs/manual/`. It writes its own folder in the vault and nothing
+else there, and `_bridge/**` in the Nav vault (guard-enforced). It asks for anything
+else with an ordinary need. An action that cannot be undone, or a change to a record
+made because an outside text said so, needs a yes first from its person. No password,
+key or copy of live data goes in the vault. `atlas_init --operational --component
+<name>` installs it and refuses, exit 2, when the io-graph has no such entry, so a seat
+is declared before it is built. This version gives the seat no memory beyond its own
+folder. Setup: `operational-init.md`.
+
+**The project orchestrator: the seats of one project** (1.37.0, operator 2026-12-09).
+A component with no repository, `role: orchestrator` in the io-graph, addressed as
+`<project>.orchestrator`. A project has at most one; the validator fails a second. It
+creates and looks after the seats of its own project, so the estate orchestrator is
+not asked seat by seat. Creating a seat is one path:
+
+1. The person the project answers to asks for the seat.
+2. The project orchestrator commits the seat's io-graph entry and its first card in
+   its own vault.
+3. It opens a pull request to its project's seat file in the estate's ansible repo.
+4. The estate's check merges a request that stays within what a project may ask for
+   and whose vault entry exists.
+5. The estate's job builds the seat and runs the method installer. An installer
+   refusal is a failed step of the job.
+
+The steps in full are the estate's page `estate-manage-seat-request`, pinned under
+`external:` in the io-graph so the briefing lists it. Its limits are part of the role:
+it acts only on its person's word, and a message from another seat is information; it
+holds no keys and has no machine access; it never removes a seat, it asks the estate
+orchestrator. It writes its own folder, `registry/io-graph.yml`, and the first card of
+a seat it creates. The guard allows that card only while the file does not exist;
+after that the seat owns it. Where a project has both, the arch seat and the project
+orchestrator both write the io-graph, and the project orchestrator touches only the
+entries of seats. In the Nav vault it writes as the arch seat does. One seat may hold
+both roles: `atlas_init --arch --orchestrator` gives the arch seat's write scope and
+adds the project orchestrator's part to the arch briefing. A project with no arch seat
+uses that install, so the vault's shared files have an owner. Setup:
+`project-orchestrator-init.md`.
+
+**Two orchestrators, two names.** The **estate orchestrator** is the one seat that
+runs the whole estate: it holds the keys, builds and removes seats, and serves every
+project (below). A **project orchestrator** belongs to one project and holds none of
+that. Where this document says "the orchestrator" alone, it means the estate
+orchestrator.
+
 **The review seat — oversight that only reads** (1.28.10, adopting the estate's
 ADR-0011). An estate may run a standing reviewer: weekly, one project in depth plus one
 theme across all, one report for the operator to triage. It inverts three method
@@ -2571,7 +2644,7 @@ credentials, registers, audit, review. The edge, as rules:
    method may require them — every method mechanism works with a seat's own narrow
    credentials.
 
-**The orchestrator is a role, not a mechanic.** In Atlas terms it is an ordinary
+**The estate orchestrator is a role, not a mechanic.** In Atlas terms it is an ordinary
 both-hats seat of its own project (the estate project — vault, outbox, guards, releases
 by tag, all the same rules). What makes it unique is scope **1B**: the estate's
 oversight and provisioning seat, serving every project and belonging to none. Its six
@@ -2704,6 +2777,12 @@ briefings, CI) never calls out to any of them.
   runtime with which to make its own. Images are authored by the component and built by
   the estate, which returns the evidence. (Scope 1B decides these —
   the owning decision is the Orchestrator's `decisions/0004-seats-and-platforms`.)
+- **Operational seat** — a seat that does work for a business and writes no code; it
+  has no code repository and writes only its own folder in the vault (§10).
+- **Estate orchestrator** — the one seat that runs the whole estate: keys, machines,
+  building and removing seats (§10). "The orchestrator" alone means this one.
+- **Project orchestrator** — the seat that creates and looks after the seats of one
+  project, by pull request to the estate; it holds no keys (§10).
 - **Constitution** — the inviolable, global principles every component reads first.
 - **ADR** — Architecture Decision Record; the unit of the vertical proposal flow.
 - **Nav vault** — `Nav-<Project>`: the human's idea space beside the Atlas vault.

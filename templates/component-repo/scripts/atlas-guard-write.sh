@@ -99,7 +99,11 @@ try:
 except OSError:
     sys.exit(0)                                # no graph readable: allow, CI decides
 comps, roles, pn = [], [], ""
-_vocab = ("component", "architect", "product", "review", "arch", "test")
+_vocab = ("component", "architect", "product", "review", "arch", "test",
+          "operational", "orchestrator")
+# addressed by name, <project>.component.<name>: a component, and an operational seat
+# (1.37.0). Every other role is addressed <project>.<role>.
+_named = ("component", "operational")
 try:
     # a real YAML parse (1.33.17): the regex below only knows block style, and a
     # flow-style entry ({component: app, ...}) parsed to nothing - which switched the
@@ -116,7 +120,7 @@ try:
         if _r not in _vocab:
             _r = "component"
         if _n:
-            (roles if _r != "component" else comps).append((_n, _r))
+            (comps if _r in _named else roles).append((_n, _r))
 except Exception:
     comps, roles = [], []
 if not comps and not roles:
@@ -124,7 +128,7 @@ if not comps and not roles:
     for m in re.finditer(r"^\s*-\s+(?:component|slug):\s*([\w.-]+)(.*?)(?=^\s*-\s|\Z)", g, re.M | re.S):
         name = m.group(1).lower()
         r = re.search(r"^\s*role:\s*([\w-]+)", m.group(2), re.M)
-        (roles if (r and r.group(1).lower() != "component") else comps).append(
+        (roles if (r and r.group(1).lower() not in _named) else comps).append(
             (name, r.group(1).lower() if r else "component"))
 if not comps and not roles:
     sys.exit(0)      # graph parsed to nothing: OUR limitation (flow-style yaml?),

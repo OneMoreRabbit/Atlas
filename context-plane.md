@@ -201,8 +201,8 @@ its session running (estate-monitor, hub #15993): the report only. Not tested: t
 record on a real seat. The first Codex seat built or changed after today is that test:
 run the report after the record and after the restart.
 
-**Check an install.** `atlas_init.py --verify` (with `--arch`, `--product` or `--test` for
-those seats) fires each runtime's write guard as wired, at one path it must allow and one
+**Check an install.** `atlas_init.py --verify` (with `--arch`, `--product`, `--test`,
+`--operational` or `--orchestrator` for those seats) fires each runtime's write guard as wired, at one path it must allow and one
 it must refuse. It warns when Codex does not trust the launch dir (1.36.3). It cannot see
 whether the hooks are trusted; `codex_trust.py` without `--record` does.
 

@@ -1,5 +1,5 @@
 <!-- atlas:<role>-seat (written by atlas_init; it replaces what is between these two markers) -->
-## Atlas <role> seat
+## Atlas <title> seat
 
 Write scope: <scope>
 

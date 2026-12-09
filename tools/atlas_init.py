@@ -32,7 +32,10 @@ TEMPLATES = Path(__file__).resolve().parent.parent / "templates" / "component-re
 ARCH_TEMPLATES = TEMPLATES.parent / "arch-seat"
 PRODUCT_TEMPLATES = TEMPLATES.parent / "product-seat"
 TEST_TEMPLATES = TEMPLATES.parent / "test-seat"
-ROLE_TEMPLATES = {"arch": ARCH_TEMPLATES, "product": PRODUCT_TEMPLATES, "test": TEST_TEMPLATES}
+OPERATIONAL_TEMPLATES = TEMPLATES.parent / "operational-seat"
+ORCHESTRATOR_TEMPLATES = TEMPLATES.parent / "orchestrator-seat"
+ROLE_TEMPLATES = {"arch": ARCH_TEMPLATES, "product": PRODUCT_TEMPLATES, "test": TEST_TEMPLATES,
+                  "operational": OPERATIONAL_TEMPLATES, "orchestrator": ORCHESTRATOR_TEMPLATES}
 SEAT_HOOKS = TEMPLATES.parent / "seat-hooks.json"
 SEAT_INSTRUCTIONS = TEMPLATES.parent / "seat-instructions.md"
 PAYLOAD_HELPER = "atlas-payload.py"   # every write guard calls it; it sits beside them
@@ -122,6 +125,7 @@ def seat_block(role: str, launch_dir: Path, root: str) -> str | None:
     by = {moment: script for moment, script in r["hooks"]}
     base = root + ("/" + r["dir"] if r["dir"] else "")
     return (read(SEAT_INSTRUCTIONS).strip("\n")
+            .replace("<title>", r.get("title", role))
             .replace("<role>", role).replace("<briefing>", r["briefing"])
             .replace("<scope>", r["scope"]).replace("<launch dir>", launch_dir.as_posix())
             .replace("<context>", f"{base}/{by['session-start']}")
@@ -455,7 +459,8 @@ def check_launch_hooks(check, role: str, launch_dir: Path, vault: Path | None,
 
 
 def verify_seat(role: str, launch_dir: Path) -> int:
-    """--verify for an arch, product or test seat at its launch dir. Reads and fires;
+    """--verify for a seat installed at its launch dir (arch, product, test, operational,
+    project orchestrator). Reads and fires;
     writes nothing (1.34.8, idea.arch: --arch --verify re-installed the hooks)."""
     ok = True
 
@@ -479,7 +484,8 @@ def verify_seat(role: str, launch_dir: Path) -> int:
           "MISSING: " + ", ".join(missing) + f" -- re-run atlas_init --{role}" if missing else "")
     check(not drifted, "seat scripts match this method checkout's templates",
           "DRIFTED: " + ", ".join(drifted) + f" -- re-run atlas_init --{role} --force" if drifted else "")
-    check_launch_hooks(check, role, launch_dir, vault if good else None)
+    check_launch_hooks(check, role, launch_dir, vault if good else None,
+                       conf_value(conf, "ATLAS_COMPONENT") or "")
     if "briefing" in r:
         # The rung above "wired": the briefing script must SUCCEED from the launch dir
         # (1.28.2, arc-platform), run the way the runtime runs it.
@@ -719,7 +725,94 @@ def install_product(vault: Path, launch_dir: Path, force: bool, nav: str | None 
     return verify_seat("product", launch_dir)
 
 
-def install_arch(vault: Path, launch_dir: Path, force: bool) -> int:
+def graph_roles(vault: Path) -> dict:
+    """Entry name -> role word, from the vault's registry/io-graph.yml. An entry with no
+    `role:` is a component."""
+    text = read(vault / "registry" / "io-graph.yml")
+    out = {}
+    try:
+        import yaml
+        for c in (yaml.safe_load(text) or {}).get("components") or []:
+            if isinstance(c, dict):
+                n = str(c.get("component") or c.get("slug") or "").strip()
+                if n:
+                    out[n] = str(c.get("role") or "component").strip().lower()
+    except Exception:            # no PyYAML, or a file it cannot parse: block style only
+        out = {}
+        for m in re.finditer(r"^\s*-\s+(?:component|slug):\s*([\w.-]+)(.*?)(?=^\s*-\s|\Z)",
+                             text, re.M | re.S):
+            r = re.search(r"^\s*role:\s*([\w-]+)", m.group(2), re.M)
+            out[m.group(1)] = r.group(1).lower() if r else "component"
+    return out
+
+
+def install_named_role(role: str, vault: Path, launch_dir: Path, force: bool,
+                       name: str | None = None, nav: str | None = None) -> int:
+    """An operational seat or a project orchestrator (1.37.0, §10) at its launch dir: the
+    briefing, the write guard, the turn-end check and the style line, plus
+    .atlas-<role>.conf. Writes nothing in the vault. The seat's entry in
+    registry/io-graph.yml must be committed first: it is what decides the install, so a
+    seat is never installed as a role its vault does not give it. A refusal is exit 2 with
+    one line, for the job that builds the seat to report."""
+    flag = f"atlas_init --{role}"
+    if not (vault / "registry" / "io-graph.yml").exists():
+        print(f"{flag}: REFUSED: {vault} has no registry/io-graph.yml. Point --repo at "
+              "the project VAULT checkout.", file=sys.stderr)
+        return 2
+    roles = graph_roles(vault)
+    if role == "operational":
+        if not name:
+            print(f"{flag}: REFUSED: --component <name> is required: the seat's entry in "
+                  "registry/io-graph.yml.", file=sys.stderr)
+            return 2
+        if roles.get(name) != "operational":
+            print(f"{flag}: REFUSED: registry/io-graph.yml in {vault} has no entry "
+                  f"`{name}` with `role: operational`"
+                  + (f" (its role is `{roles[name]}`)" if name in roles else "")
+                  + ". The project orchestrator or the arch seat commits the entry first.",
+                  file=sys.stderr)
+            return 2
+    else:
+        mine = [n for n, r in roles.items() if r == "orchestrator"]
+        if len(mine) != 1:
+            print(f"{flag}: REFUSED: registry/io-graph.yml in {vault} has "
+                  + ("no entry" if not mine else f"{len(mine)} entries")
+                  + " with `role: orchestrator`. A project orchestrator needs exactly one.",
+                  file=sys.stderr)
+            return 2
+        name = mine[0]
+    written: list = []
+    copy_seat_scripts(role, launch_dir, force, written)
+    conf = launch_dir / f".atlas-{role}.conf"
+    kept = {}
+    if conf.exists():
+        for line in read(conf).splitlines():
+            m = re.match(r'^([A-Z_]+)="?([^"\r\n]*)"?\s*$', line)
+            if m:
+                kept[m.group(1)] = m.group(2)
+    kept["ATLAS_VAULT"] = str(vault)
+    kept["ATLAS_COMPONENT"] = name
+    if nav and role == "operational":
+        kept["ATLAS_NAV"] = str(Path(nav).resolve())
+    # the pinned method checkout beside the vault or in the launch dir, else the one the
+    # installer runs from (as for the arch seat, 1.28.2)
+    method = Path(__file__).resolve().parent.parent
+    for cand in (vault / ".atlas-method", launch_dir / ".atlas-method"):
+        if (cand / "tools" / "atlas_init.py").exists():
+            method = cand.resolve()
+            break
+    kept.setdefault("ATLAS_METHOD", str(method))
+    conf.write_text("".join(f'{k}="{v}"\n' for k, v in kept.items()),
+                    encoding="utf-8", newline="\n")
+    print(f"  write  {conf} (vault={kept['ATLAS_VAULT']}, name={name}, "
+          f"method={kept['ATLAS_METHOD']})")
+    wire_seat(role, launch_dir, force, written)
+    print(f"{flag}: installed: briefing, write guard, turn-end check. Checking them:")
+    return verify_seat(role, launch_dir)
+
+
+def install_arch(vault: Path, launch_dir: Path, force: bool,
+                 orchestrator: bool = False) -> int:
     """Arch-seat mode (1.24.2): symmetric to the component install, keyed on role — an
     arch seat works the VAULT checkout and has no slug. Installs the reorientation hook
     (SessionStart -> atlas-arch-context.sh) and the alignment gate (Stop ->
@@ -729,6 +822,16 @@ def install_arch(vault: Path, launch_dir: Path, force: bool) -> int:
               "at the project VAULT checkout (the arch seat's working copy)",
               file=sys.stderr)
         return 2
+    if orchestrator:
+        # one seat, both roles (1.37.0, §10): the arch install, and the arch briefing
+        # gains the project orchestrator's part as one more briefing file
+        mine = [n for n, r in graph_roles(vault).items() if r == "orchestrator"]
+        if len(mine) != 1:
+            print(f"atlas_init --arch --orchestrator: REFUSED: registry/io-graph.yml in "
+                  f"{vault} has " + ("no entry" if not mine else f"{len(mine)} entries")
+                  + " with `role: orchestrator`. A project orchestrator needs exactly one.",
+                  file=sys.stderr)
+            return 2
     written: list = []
     copy_seat_scripts("arch", launch_dir, force, written, keep_differing=True)
     wire_seat("arch", launch_dir, force, written)
@@ -743,6 +846,8 @@ def install_arch(vault: Path, launch_dir: Path, force: bool) -> int:
             if m:
                 kept[m.group(1)] = m.group(2)
     kept["ATLAS_VAULT"] = str(vault)
+    if orchestrator:
+        kept["ATLAS_ORCHESTRATOR"] = "1"
     # ATLAS_METHOD must be the PINNED method the seat resolves, not a sibling clone on a
     # branch (1.28.2, arc-platform): prefer a .atlas-method worktree beside the vault or in
     # the launch dir; else the checkout the installer ran from — and warn if that looks like
@@ -796,7 +901,8 @@ def main() -> int:
     ap.add_argument("--nav", metavar="PATH", default=None,
                     help="product seat: path to the project's Nav vault checkout — "
                          "written to .atlas-product.conf as ATLAS_NAV so the guard "
-                         "scopes writes there to _gps/ (1.28.10)")
+                         "scopes writes there to _gps/ (1.28.10). Operational seat: the "
+                         "same, and its guard allows _bridge/ there (1.37.0)")
     ap.add_argument("--test", action="store_true", dest="test_role",
                     help="install a TEST seat (1.30.10, §10): tests/-scoped write guard "
                          "at the launch dir; point --repo at the vault checkout")
@@ -804,6 +910,19 @@ def main() -> int:
                     help="install a PRODUCT seat (1.28.9, §10): reorientation hook, "
                          "product/** write guard and alignment gate at the launch dir; "
                          "point --repo at the vault checkout")
+    ap.add_argument("--operational", action="store_true",
+                    help="install an OPERATIONAL seat (1.37.0, §10): a seat that does "
+                         "work for a business and has no code repository. Briefing, "
+                         "write guard (its own folder in the vault) and turn-end check "
+                         "at the launch dir; point --repo at the vault checkout and name "
+                         "the seat's io-graph entry with --component. Refused unless "
+                         "that entry says role: operational")
+    ap.add_argument("--orchestrator", action="store_true",
+                    help="install a PROJECT ORCHESTRATOR (1.37.0, §10): the seat that "
+                         "creates and looks after the seats of one project. Point --repo "
+                         "at the vault checkout. Refused unless the io-graph has exactly "
+                         "one entry with role: orchestrator. With --arch: one seat holds "
+                         "both roles")
     ap.add_argument("--arch", action="store_true",
                     help="install the ARCH SEAT hooks instead (no slug): reorientation "
                          "(SessionStart -> --emit-arch-context) and the alignment gate "
@@ -837,7 +956,9 @@ def main() -> int:
     if not repo.is_dir():
         print(f"atlas_init: no such directory {repo}", file=sys.stderr)
         return 2
-    role = "test" if args.test_role else "product" if args.product else "arch" if args.arch else None
+    role = ("test" if args.test_role else "product" if args.product else
+            "arch" if args.arch else "operational" if args.operational else
+            "orchestrator" if args.orchestrator else None)
     if role:
         ld = Path(args.launch_dir).resolve() if args.launch_dir else Path.cwd().resolve()
         if args.verify:
@@ -852,12 +973,14 @@ def main() -> int:
             rc = install_test(repo, ld, args.force)
         elif role == "product":
             rc = install_product(repo, ld, args.force, args.nav)
+        elif role == "arch":
+            rc = install_arch(repo, ld, args.force, args.orchestrator)
         else:
-            rc = install_arch(repo, ld, args.force)
+            rc = install_named_role(role, repo, ld, args.force, args.slug, args.nav)
         return rc
     if not args.slug:
-        ap.error("--component is required (component mode; use --arch/--product/--test "
-                 "for those seats)")
+        ap.error("--component is required (component mode; use --arch/--product/--test/"
+                 "--operational/--orchestrator for those seats)")
     if args.verify:
         return verify(repo, args.slug,
                       Path(args.launch_dir).resolve() if args.launch_dir else None)

@@ -75,6 +75,15 @@ case "$OUT" in
   *) echo "atlas-arch-context: ERROR — no arch briefing produced (method too old for --emit-arch-context?)" >&2; exit 2 ;;
 esac
 
+# One seat, both roles (1.37.0, §10): a seat that is also its project's orchestrator gets
+# that role's part as one more briefing file. ATLAS_ORCHESTRATOR="1" is written to
+# .atlas-arch.conf by atlas_init --arch --orchestrator.
+if [ -n "$PARTS" ] && [ "${ATLAS_ORCHESTRATOR:-}" = "1" ]; then
+  "$PY" "$ATLAS_METHOD/tools/atlas_validate.py" "$ATLAS_VAULT" --emit-orchestrator-context \
+    --orchestrator-half --parts-dir "$ART" >/dev/null || \
+    echo "atlas-arch-context: WARN — the project orchestrator's part was not written. registry/io-graph.yml needs one entry with role: orchestrator, and the method checkout must be 1.37.0 or later." >&2
+fi
+
 # TOP is this script's own lines: it leads the head.
 TOP=""
 case "$SRC" in compact|resume|clear)

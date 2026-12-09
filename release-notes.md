@@ -11,6 +11,60 @@ about: one short entry per method release, newest first — what changed and wha
 Newest first. The full technical changelog is in the frontmatter of `AAC-method.md`;
 incidents and their fixes are in `troubleshooting/troubleshooting-log.md`.
 
+## Prepared, not released: 1.37.0
+
+This entry is a draft so the release can be read before it is cut. It is built on a
+side branch, `roles-1.37.0`. Nothing is merged or released without the operator's
+word. It follows 1.36.3 and is meant to go out with the estate's new seat and comms
+versions. At the release this heading becomes `## v1.37.0 — <date>`.
+
+**TL;DR:** two new kinds of seat. An existing seat works as before. No person has to
+visit a seat.
+
+- **The operational seat.** A seat that does work for a business and writes no code.
+  It has no code repository. It writes only its own folder in the project vault. Its
+  card says what it is for and who it answers to. Each regular job is one page of
+  numbered steps. New page `operational-init.md`.
+- **The project orchestrator.** A seat that creates and looks after the seats of one
+  project, so the estate orchestrator is not asked seat by seat. It asks for a seat
+  with a pull request to the estate, and the estate's job builds the seat. It holds no
+  keys. It never removes a seat. It acts only on the word of the person the project
+  answers to. A project has at most one. New page `project-orchestrator-init.md`.
+- **One seat may be arch seat and project orchestrator.** A project with no arch seat
+  sets its project orchestrator up that way, so the vault's shared files have an
+  owner.
+- **Two names.** The estate's one orchestrator is now called the estate orchestrator
+  where the two could be confused. Nothing about it changed.
+- **No memory.** The operational seat keeps what it must know in its own folder. The
+  memory design is separate and is not built.
+- **The installer refuses a seat that is not declared.** A seat's entry is committed
+  to the vault first. Without it the installer stops with one line and exit 2, which
+  the estate's job reports as a failed step.
+
+Built to two answers the operator has not given yet, his to overturn: the address
+`<project>.orchestrator`, and the project orchestrator looking after the vault's
+shared files where there is no arch seat.
+
+Not proved: neither role has run on a real seat. Both installs, both briefings and
+both write guards pass their tests here. Each role runs end to end on one real seat
+before this is released.
+
+Seat files that changed: `scripts/atlas-guard-write.sh` at component seats, so that a
+need addressed to `<project>.orchestrator` is accepted, and `atlas-arch-context.sh` at
+arch seats. The heading of the seat's block in `AGENTS.md` is unchanged for existing
+seats. The hook file did not change, so a Codex seat needs no new trust.
+
+**Action:** none until the operator's go reaches you through the orchestrator. Then,
+with no person at the seat:
+
+- **Arch seat:** move the pin on a branch named `atlas/migration/1.37.0`. Run
+  `python3 <method checkout>/tools/atlas_init.py --arch --force --launch-dir <launch dir>`.
+- **Component seat:** run `sh scripts/atlas-sync.sh`, then the refresh command it
+  prints. Commit `scripts/atlas-guard-write.sh`.
+- **Product seat and test seat:** nothing.
+- **A new operational seat or project orchestrator:** `operational-init.md` or
+  `project-orchestrator-init.md`.
+
 ## Prepared, not released: 1.36.3
 
 This entry is a draft so the release can be read before it is cut. The operator holds
