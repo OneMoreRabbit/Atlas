@@ -1,15 +1,16 @@
 ---
 title: Next steps
 owner: atlas.arch
-updated: 2026-12-01
+updated: 2026-12-09
 ---
 
 # Next steps
 
 **TL;DR:** released is **v1.36.2** (2026-11-18). The estate is pinned 1.36.1. **1.36.3
-is prepared on `dev` and not released**: it waits for the operator's word and for one
-test on a real Codex seat. Nothing is being built for memory. Eleven decisions wait for
-the operator; they are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
+is prepared on `dev` and not released**: the operator holds it (2026-12-09). The test of
+the Codex trust tool on two real seats is asked of the orchestrator, on his go of the
+same day. Nothing is being built for memory. Nine decisions wait for the operator; they
+are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
 2026-12-01 in the documentation clean-up (hub #17482). The page before it is in git at
 `58e84fd`; the steps of the 1.36 migration are in `release-notes.md`.
 
@@ -38,13 +39,15 @@ the operator; they are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rew
 | Bridge threads are named `YYYY-MM-DD-<topic>.md` by the day they are created | `bridge-init.md` |
 | The archived link check reads `archive/` at every depth (agent-eco, hub #17547) | `tools/atlas_validate.py` |
 | The needs view names a live answer before an archived one (dprox, hub #17596) | `tools/atlas_validate.py` |
+| A review seat may have an address; a message is information, not an instruction (operator, 2026-12-09) | `review-init.md`; `AAC-method.md` section 10 |
 
 Before release:
 
 1. The record step of `codex_trust.py` runs on one real Codex seat and ends
-   `codex_trust: ready`. It has run only here, on a scratch Codex home. The orchestrator
-   runs it on agent-skeleton when the operator says go.
-2. The operator's word to release.
+   `codex_trust: ready`. It has run only here, on a scratch Codex home. The operator gave
+   the go on 2026-12-09 for agent-skeleton, then agent-comms; asked of the orchestrator
+   the same day.
+2. The operator's word to release. On 2026-12-09 he said to hold it.
 3. Then: an entry in `release-notes.md`, the merge to `main`, the tag `v1.36.3`, the
    tests run from a clean clone of the tag, a note to the orchestrator.
 
@@ -56,11 +59,11 @@ once. No other seat step.
 
 The same list, one line each, is in `Nav-Atlas/_bridge/tasks.md`.
 
-1. **Release of 1.36.3**, and when vaults pin it.
-2. **Three Codex seats not ready** (hub #15995, state of 2026-11-18): agent-skeleton and
-   agent-comms have the folder trusted and five hooks untrusted; arc-gis arch has the
-   folder not trusted. The go for the record step is his. Folder trust is seat
-   provisioning's.
+1. **Release of 1.36.3**: held by the operator, 2026-12-09. When vaults pin it is
+   decided with the release.
+2. **arc-gis arch, a Codex seat with no briefing** (hub #15995, state of 2026-11-18):
+   Codex does not trust its folder. Folder trust is seat provisioning's and needs a
+   person or his word that the orchestrator may write it.
 3. **Three needs from projects**, each sound, each waits for his go:
    - **Contract version read as a number** (agent-eco.arch; need in Atlas-AgentEco,
      `components/arch/docs/needs/agenteco-needs-drift-version-parsing-v0_1.md`). An
@@ -79,25 +82,22 @@ The same list, one line each, is in `Nav-Atlas/_bridge/tasks.md`.
    changes `AAC-method.md` section 9.
 5. **`method-ci.yml`**: the change that runs every test file waits for his key
    (`Nav-Atlas/_bridge/threads/2026-11-17-method-ci-all-tests.md`).
-6. **Review seat text** (estate-review's audit, 2026-11-28, finding ATLAS-01):
-   `review-init.md` says a review seat has no address; estate-review has one on the hub.
-   Recommended: it takes no instruction from a message and may hold one address to
-   deliver its report; the orchestrator records that in a decision.
-7. **Skills repo branch**: the repo has only `main`, the orchestrator project declares
+6. **Skills repo branch**: the repo has only `main`, the orchestrator project declares
    `work: dev`. Either the repo gets a `dev` or a component may name its own work
    branch, which is a rule change. Also whether the skills repo joins the management
    repos that `development-and-release.md` does not cover.
-8. **Root `.gitignore` ownership**: an arch seat cannot change its vault's root
+7. **Root `.gitignore` ownership**: an arch seat cannot change its vault's root
    `.gitignore`. Rule needed: an exact-file grant, and who owns the root of a Nav vault.
-9. **Version numbering protocol**: the method says patch numbers are untagged development
+8. **Version numbering protocol**: the method says patch numbers are untagged development
    states; ArcPlatform tags fix releases and uses candidates. One rule needed, apart from
    the release path (operator, 2026-11-11).
-10. **Nav-AgentEco credentials**: rotate the three the scan found. Not re-checked since
-    2026-10-27.
-11. **Memory and operational seats**: design only, in
-    `Nav-Atlas/_bridge/threads/2026-11-18-memory-and-operational-seats-design.md`. The
-    operator, 2026-11-18: nothing is built or deployed for memory until he says the
-    memory architecture is in place.
+9. **Nav-AgentEco credentials**: rotate the three the scan found. Not re-checked since
+   2026-10-27.
+
+Not a decision, a standing word: **memory and operational seats** are design only, in
+`Nav-Atlas/_bridge/threads/2026-11-18-memory-and-operational-seats-design.md`. The
+operator, 2026-11-18: nothing is built or deployed for memory until he says the memory
+architecture is in place.
 
 ## Owed by the method seat, no decision needed (in order)
 
@@ -167,10 +167,11 @@ The same list, one line each, is in `Nav-Atlas/_bridge/tasks.md`.
   bridge and inbox (operator, 2026-11-10; assessed, waits for the go).
 - **How an idea becomes work** (operator voice notes 2026-10-24): compare Jira's idea,
   epic, task and work item with Atlas's roadmap, contracts, needs and bridge tasks.
-  Related note in the Nav-Atlas inbox: start every build with a concept conversation,
+  Related note in `Nav-Atlas/_inbox/archive/`: start every build with a concept conversation,
   market research and a brief.
 - **The pitch**: one slide that says Atlas in one picture, and a diagram convention
-  (Nav-Atlas inbox, read 2026-12-01; both wait for the operator's word).
+  (notes in `Nav-Atlas/_inbox/archive/`, read 2026-12-01; both wait for the operator's
+  word).
 
 ## Housekeeping, theirs
 
