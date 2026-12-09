@@ -34,6 +34,10 @@ Rules the operator gave:
   `vX.Y.ZrcN` and never leaves the dev box. The old text said patch numbers were never
   tagged; no repo worked that way. `AAC-method.md` section 9.
 - **Release notes say when a person is needed at a seat**, and at how many seats.
+- **Diagrams and data structures.** A process is drawn in Mermaid with a caption that
+  says the same in words. The data a component keeps is documented as tables, in the
+  form ArcPlatform's process component uses. New page `diagrams.md`. Nothing checks it
+  and nothing has to be redrawn.
 
 Asked for by projects:
 

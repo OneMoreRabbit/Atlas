@@ -389,6 +389,8 @@ updated: 2026-09-13
 #   change, a candidate is vX.Y.ZrcN; the old text said patch positions were never
 #   tagged, which no repo followed. Seat files changed: atlas-arch-write.sh (arch
 #   seats) and .claude/commands/atlas-publish.md (component seats).
+#   diagrams.md (operator 2026-12-09): a process is drawn in Mermaid with a caption in
+#   words; data is documented as tables in the form of ArcPlatform's process component.
 # 1.36.2 (2026-11-18): two faults reported in the 1.36 rollout. (1) The release notes
 #   check skips a tag with a suffix: on the work branch, after a release that had a
 #   candidate, the nearest tag is the candidate and the briefing asked for its heading
@@ -1172,6 +1174,11 @@ components/<slug>/
 > than one seat uses is owned by the estate-skills seat in the estate skills repo. The
 > operator switches it on or off for a role or an agent in the estate directory, and
 > the estate installs it. The whole path is one page: [[skills]].
+>
+> **Diagrams and data structures (1.36.3, operator 2026-12-09).** A process is drawn in
+> Mermaid inside the document, with a caption that says the same in words. The data a
+> component keeps is documented as tables, in `components/<slug>/docs/`. The form of
+> both is one page: [[diagrams]]. Nothing checks it.
 
 > **Root rule — two planes, two homes.** `docs/` root holds ONLY the component's
 > *design-plane* reference documents: the architecture doc and a development plan/status.

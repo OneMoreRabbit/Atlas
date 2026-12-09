@@ -42,6 +42,7 @@ operator; they are in `Nav-Atlas/_bridge/tasks.md`.
 | Two active versions of one interface give a warning (sync-compile) | `tools/atlas_validate.py`; `AAC-method.md` section 4 |
 | A publish that only touches needs documents does not stamp `component.md` (arc-platform.arch) | `templates/component-repo/.claude/commands/atlas-publish.md` |
 | An arch seat may change any file in its Nav vault, root `.gitignore` included; refused: `_gps/**` and an edit to an item in `_inbox/` (operator, 2026-12-09) | `bridge-init.md`; `arch-seat.md`; `templates/arch-seat/atlas-arch-write.sh` |
+| Diagrams in Mermaid with a caption in words; data structures as tables (operator, 2026-12-09) | `diagrams.md`; `AAC-method.md` section 3 |
 | Version numbering: a patch is a tagged fix release, a minor is a feature or contract change, a candidate is `vX.Y.ZrcN` | `AAC-method.md` section 9, "Which release is which", rule 1; `component-init.md` |
 
 Before release:

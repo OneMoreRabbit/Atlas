@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting log — the method's own tools
 status: active
-updated: 2026-12-01
+updated: 2026-12-09
 owner: atlas.arch
 about: one row per incident in the method's tooling (installer, validator, hooks, guards), newest first; the known-issues library for every seat that runs them
 ---
@@ -14,6 +14,8 @@ issue: if you see the symptom, check your pin is at or past it.
 
 | Opened | Closed | Symptom (exact text where there is one) | Cause | Status | Report |
 |---|---|---|---|---|---|
+| 2026-11-17 | 2026-12-09 | the drift report says `aligned` for a consumer pinned `0.1` while the provider is at `0.10`; or a pin written `0.10` without quotes is read as `0.1` | YAML reads an unquoted `0.10` as the number 0.1, and the validator took the number | fixed on `dev` as 1.36.3, not released: `version:` and `pinned:` are read as written | agent-eco.arch, need `agenteco-needs-drift-version-parsing-v0_1` |
+| 2026-11-17 | 2026-12-09 | a consumer pinned before a version that changed the terms is told only `patch` or `minor` once later versions exist | the label took the class of the newest version only | fixed on `dev` as 1.36.3, not released: the label takes the most severe class among every version after the pin and names the version | agent-eco.arch, same need |
 | 2026-11-27 | 2026-12-01 | the needs list in a briefing says `answered` and names a file under `provides/archive/`, while a newer live version answers the same need | the view named the first document whose `responds_to` matched, in file name order, and `archive/` sorts before the live files | fixed 1.36.3, on `dev`, not released: a live answer is named before an archived one, and the highest version | — |
 | 2026-11-27 | 2026-12-01 | `atlas_validate.py` reports no archived link warnings after documents were moved into a dated folder such as `archive/triage-2026-07/`, while live documents still link to them | the check listed only documents directly inside an `archive/` folder (`archive/*.md`) | fixed 1.36.3, on `dev`, not released: every depth is read. Until your pin is at 1.36.3, search the vault for `[[name]]` by hand when you archive into a subfolder | — |
 | 2026-11-18 | open | a Codex seat has no briefing and its writes are not checked; `/hooks` lists nothing, or lists the Atlas hooks as untrusted; nothing is printed | Codex reads a hook file only in a folder it trusts, and runs a hook only once it is trusted; a seat started by the seat tool is never asked for either | steps in `context-plane.md`, "Runtimes" (1.36.2). `tools/codex_trust.py` reports and records hook trust (1.36.3, on `dev`, not released; record not yet run on a real seat). Folder trust is seat provisioning's | — |
