@@ -106,6 +106,9 @@ Asked for by projects:
   2.9.3 and 2.9.4 of one contract both live, a consumer pinned at 2.9.4 was shown
   2.9.3. A pin written without a patch number, such as `2.9`, takes the newest live
   2.9. Reported by agent-eco.arch.
+- **A need reaches only the seat its address names.** A seat whose name was part of
+  another seat's address was shown that seat's needs: the seat for `platform` got a
+  need addressed to `arc-platform.component.legal`. Reported by arc-platform.arch.
 - **Publishing only a needs document no longer re-dates the component's card.** That
   re-dating made two such pull requests from one seat conflict. Asked by
   arc-platform.arch.

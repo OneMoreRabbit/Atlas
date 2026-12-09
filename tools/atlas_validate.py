@@ -1544,18 +1544,30 @@ def addressee_tokens(value: str) -> list:
             if tok.strip()]
 
 
+FULL_ADDRESS_RE = re.compile(r"[a-z0-9_-]+(?:\.[a-z0-9_-]+)+")
+
+
 def names_slug(value: str, slug: str) -> bool:
     """Does an addressee field name this slug? Exact token first; substring within the
     head as the compatibility fallback for prose ("RBAC-compile workstream") — EXCEPT
     for the well-known short words and the `<project>-arch` forms, which match exactly
     or not at all (1.27.5): `arch` is a substring of `nonsense-arch`, `nav` of
-    `navigation`, and a foreign `<other>-arch` must never resolve as this vault's arch."""
+    `navigation`, and a foreign `<other>-arch` must never resolve as this vault's arch.
+
+    A full address is never searched as prose (1.36.3): it names its last part and
+    nothing else. `platform` is a substring of `arc-platform.component.legal`, so the
+    seat holding a component called `platform` was briefed on a need addressed to
+    `legal` (arc-platform.arch, hub #18287, #18367)."""
     slug = slug.lower()
     if slug in addressee_tokens(value):
         return True
     if slug in WELL_KNOWN_ADDRESSEES or slug.endswith("-arch"):
         return False
-    return slug in addressee_head(value).lower()
+    head = addressee_head(value).lower()
+    addresses = FULL_ADDRESS_RE.findall(head)
+    if any(slug in (a, a.rsplit(".", 1)[1]) for a in addresses):
+        return True
+    return slug in FULL_ADDRESS_RE.sub(" ", head)
 
 
 def names_slug_exactly(value: str, slug: str) -> bool:

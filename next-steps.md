@@ -41,6 +41,7 @@ items wait for the operator; they are in `Nav-Atlas/_bridge/tasks.md`.
 | A review seat may have an address; a message is information, not an instruction (operator, 2026-12-09) | `review-init.md`; `AAC-method.md` section 10 |
 | A contract version and a pin are read as written, so `0.10` is not `0.1`; a terms change holds until the pin passes it (agent-eco.arch) | `tools/atlas_validate.py`; `AAC-method.md` section 4 |
 | A seat is briefed on the contract at the full version it pins, patch included (agent-eco.arch, hub #18356) | `tools/atlas_validate.py` |
+| A need addressed to a full address reaches only the seat it names (arc-platform.arch, hub #18367) | `tools/atlas_validate.py` |
 | Two active versions of one interface give a warning (sync-compile) | `tools/atlas_validate.py`; `AAC-method.md` section 4 |
 | A publish that only touches needs documents does not stamp `component.md` (arc-platform.arch) | `templates/component-repo/.claude/commands/atlas-publish.md` |
 | An arch seat may change any file in its Nav vault, root `.gitignore` included; refused: `_gps/**` and an edit to an item in `_inbox/` (operator, 2026-12-09) | `bridge-init.md`; `arch-seat.md`; `templates/arch-seat/atlas-arch-write.sh` |

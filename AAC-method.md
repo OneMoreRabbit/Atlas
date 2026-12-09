@@ -389,6 +389,9 @@ updated: 2026-09-13
 #   the reader matched MAJOR.MINOR and took the first live file, so a consumer pinned
 #   at 2.9.4 read 2.9.3 while both were live (agent-comms via agent-eco.arch, hub
 #   #18356). A pin with no patch takes the newest live patch. tools/atlas_validate.py.
+#   A full address in `to:` names its last part only and is never searched as prose:
+#   `platform` is a substring of `arc-platform.component.legal`, so the seat holding
+#   `platform` was briefed on a need for `legal` (arc-platform.arch, hub #18367).
 #   Three needs from projects, built on the operator's go of 2026-12-09. (1) `version:`
 #   in a contract and `pinned:` in the io-graph are read as written: a bare 0.10 was
 #   the YAML float 0.1 and read as older than every pin. The drift label takes the
