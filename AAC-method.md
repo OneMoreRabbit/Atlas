@@ -385,6 +385,10 @@ updated: 2026-09-13
 #   an address (operator, 2026-12-09; estate-review's audit, finding ATLAS-01): it
 #   sends its report and can be asked about a finding; a message is information, not
 #   an instruction. review-init.md and section 10.
+#   The contract a seat is briefed on is matched on the full version of its pin:
+#   the reader matched MAJOR.MINOR and took the first live file, so a consumer pinned
+#   at 2.9.4 read 2.9.3 while both were live (agent-comms via agent-eco.arch, hub
+#   #18356). A pin with no patch takes the newest live patch. tools/atlas_validate.py.
 #   Three needs from projects, built on the operator's go of 2026-12-09. (1) `version:`
 #   in a contract and `pinned:` in the io-graph are read as written: a bare 0.10 was
 #   the YAML float 0.1 and read as older than every pin. The drift label takes the

@@ -102,6 +102,10 @@ Asked for by projects:
   Asked by agent-eco.arch.
 - **Two live versions of one contract give a warning** that names both files. It stops
   nothing. Asked by sync-compile.
+- **A seat is briefed on the contract version it pins, patch number included.** With
+  2.9.3 and 2.9.4 of one contract both live, a consumer pinned at 2.9.4 was shown
+  2.9.3. A pin written without a patch number, such as `2.9`, takes the newest live
+  2.9. Reported by agent-eco.arch.
 - **Publishing only a needs document no longer re-dates the component's card.** That
   re-dating made two such pull requests from one seat conflict. Asked by
   arc-platform.arch.
