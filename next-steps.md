@@ -7,9 +7,9 @@ updated: 2026-12-09
 # Next steps
 
 **TL;DR:** released is **v1.36.2** (2026-11-18). The estate is pinned 1.36.1. **1.36.3
-is prepared on `dev` and not released**: the operator holds it (2026-12-09). The test of
-the Codex trust tool on two real seats is asked of the orchestrator, on his go of the
-same day. Nothing is being built for memory. Nine decisions wait for the operator; they
+is prepared on `dev` and not released**: the operator holds it (2026-12-09). The record
+step of the Codex trust tool is still not proved on a real seat: the two seats tried on
+2026-12-09 were ready already. Nothing is being built for memory. Nine decisions wait for the operator; they
 are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
 2026-12-01 in the documentation clean-up (hub #17482). The page before it is in git at
 `58e84fd`; the steps of the 1.36 migration are in `release-notes.md`.
@@ -44,9 +44,11 @@ are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
 Before release:
 
 1. The record step of `codex_trust.py` runs on one real Codex seat and ends
-   `codex_trust: ready`. It has run only here, on a scratch Codex home. The operator gave
-   the go on 2026-12-09 for agent-skeleton, then agent-comms; asked of the orchestrator
-   the same day.
+   `codex_trust: ready`. It has run only here, on a scratch Codex home. Tried on
+   2026-12-09 on the operator's go: agent-skeleton and agent-comms were both ready
+   already, so there was nothing to record (hub #18037). Still not proved. It needs a
+   real Codex seat with untrusted hooks: a new seat, or arc-gis arch once its folder is
+   trusted.
 2. The operator's word to release. On 2026-12-09 he said to hold it.
 3. Then: an entry in `release-notes.md`, the merge to `main`, the tag `v1.36.3`, the
    tests run from a clean clone of the tag, a note to the orchestrator.
@@ -118,7 +120,9 @@ architecture is in place.
   line, write guard, shell guard and turn-end gate, for component, arch and product
   seats.
 - Real seats, 2026-11-18: the report of `codex_trust.py` ran on nineteen Codex seats,
-  sixteen ready (hub #15993, #15995).
+  sixteen ready (hub #15993, #15995). On 2026-12-09 agent-skeleton and agent-comms,
+  not ready then, read ready with the tool from `dev` at `3b6da94` (hub #18037). Left
+  from that list: arc-gis arch, not re-read.
 - Not proved: the record step on a real seat; a write inside the scope landing, because
   this container cannot start Codex's sandbox; the briefing after a compaction.
 - Not built: the estate's install and upgrade steps do not call the tool yet. That play
