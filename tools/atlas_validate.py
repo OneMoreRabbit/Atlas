@@ -68,12 +68,29 @@ FRONTMATTER_RE = re.compile(r"^(?:\s*(?:>[^\n]*)?\n)*?---\s*\n(.*?)\n---\s*\n", 
 FRONTMATTER_ERRORS: list = []
 
 
+# A bare `version: 0.10` is the YAML float 0.1, so a contract at 0.10 read as older than
+# every pin and each consumer behind it read aligned (agent-eco, 2026-11-12). The same
+# holds for a bare `pinned:` in the io-graph. Both keys are read as written (1.36.3).
+class AsWrittenLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        for key, value in node.value:
+            if (isinstance(key, yaml.ScalarNode) and key.value in ("version", "pinned")
+                    and isinstance(value, yaml.ScalarNode)
+                    and value.tag == "tag:yaml.org,2002:float"):
+                value.tag = "tag:yaml.org,2002:str"
+        return super().construct_mapping(node, deep)
+
+
+def load_yaml(text: str):
+    return yaml.load(text, Loader=AsWrittenLoader)
+
+
 def parse_frontmatter_text(text: str, source: str | None = None) -> dict:
     m = FRONTMATTER_RE.match(text)
     if not m:
         return {}
     try:
-        return yaml.safe_load(m.group(1)) or {}
+        return load_yaml(m.group(1)) or {}
     except yaml.YAMLError as exc:
         if source is not None:   # remote blobs (wiring/external probes) are the
             FRONTMATTER_ERRORS.append((source, str(exc).splitlines()[0].strip()))
@@ -92,7 +109,7 @@ def version_tuple(v) -> tuple:
 
 
 def load_graph() -> dict:
-    return yaml.safe_load((ROOT / "registry" / "io-graph.yml").read_text(encoding="utf-8"))
+    return load_yaml((ROOT / "registry" / "io-graph.yml").read_text(encoding="utf-8"))
 
 
 def latest_contract_versions() -> dict:
@@ -112,7 +129,36 @@ def latest_contract_versions() -> dict:
     return latest
 
 
-def drift_state(pinned: str, latest: str | None, repin_class: str | None = None) -> tuple[str, str]:
+def repin_since(interface: str, pinned: str, latest: str | None, latest_class: str | None = None):
+    """-> (class, version) for the drift label of an edge pinned at `pinned`.
+
+    The label used to read `repin:` from the latest version only, so a terms change
+    was lost as soon as a later version was additive (agent-eco, 2026-11-12: pinned
+    0.5, 0.6 terms-change, 0.7 to 0.10 additive, the row read "re-pin when
+    convenient"). It now takes the most severe class among every version after the
+    pin, up to the latest, archived ones included (1.36.3): terms-change if any of
+    them declares it, with that version; restamp only if all of them do; else none."""
+    if latest is None:
+        return latest_class, None
+    p, l = version_tuple(pinned), version_tuple(latest)
+    classes = {l: latest_class}
+    for path in ROOT.glob("components/*/docs/provides/**/*.md"):
+        fm = parse_frontmatter(path)
+        if (fm.get("interface") or fm.get("contract")) != interface or fm.get("version") is None:
+            continue
+        ver = version_tuple(fm["version"])
+        if p < ver <= l and (ver not in classes or "archive" not in path.relative_to(ROOT).parts):
+            classes[ver] = fm.get("repin")
+    terms = sorted(ver for ver, c in classes.items() if c == "terms-change")
+    if terms:
+        return "terms-change", ".".join(str(n) for n in terms[0])
+    if classes and all(c == "restamp" for c in classes.values()):
+        return "restamp", None
+    return None, None
+
+
+def drift_state(pinned: str, latest: str | None, repin_class: str | None = None,
+                terms_in: str | None = None) -> tuple[str, str]:
     """-> (emoji, label).
 
     The MINOR-drift label used to be computed from version distance alone, so a
@@ -129,7 +175,8 @@ def drift_state(pinned: str, latest: str | None, repin_class: str | None = None)
     if l[0] > p[0]:
         return "🔴", f"BREAKING — latest {latest}, review required"
     if repin_class == "terms-change":
-        return "🟠", f"latest {latest} — TERMS CHANGED: read before re-pinning"
+        where = f" (changed in {terms_in})" if terms_in and version_tuple(terms_in) != l else ""
+        return "🟠", f"latest {latest} — TERMS CHANGED: read before re-pinning{where}"
     if repin_class == "restamp":
         return "🟠", f"latest {latest} — release re-stamp, re-pin freely (nothing to read)"
     return "🟠", f"latest {latest} — re-pin when convenient"
@@ -481,8 +528,9 @@ def edge_rows(graph, latest):
     for e in graph.get("edges", []):
         entry = latest.get(e["interface"], (None,))
         lv = entry[0]
-        repin_class = entry[3] if len(entry) > 3 else None
-        emoji, label = drift_state(str(e["pinned"]), lv, repin_class)
+        repin_class, terms_in = repin_since(e["interface"], str(e["pinned"]), lv,
+                                            entry[3] if len(entry) > 3 else None)
+        emoji, label = drift_state(str(e["pinned"]), lv, repin_class, terms_in)
         rows.append({**e, "latest": lv or "—", "emoji": emoji, "label": label})
     return rows
 
@@ -1163,6 +1211,24 @@ def archived_link_warnings() -> list[str]:
             warns.append(f"{rel} — links [[{name}]], which is ARCHIVED: repoint it, or "
                          "mark the mention historical as `[[" + name + "]] **(archived)**`")
     return warns
+
+
+def two_active_warnings() -> list[str]:
+    """One interface has one active document in a component's live provides/ (1.36.3).
+
+    Two documents both `status: active` for one interface read as two live contracts,
+    with nothing to say which one a consumer builds against, and the validator said
+    nothing (sync-compile, 2026-11-12). Warn-only."""
+    active: dict = {}
+    for path in sorted(ROOT.glob("components/*/docs/provides/*.md")):
+        fm = parse_frontmatter(path)
+        iface = fm.get("interface") or fm.get("contract")
+        if iface and str(fm.get("status", "")).strip().lower() == "active":
+            active.setdefault((path.relative_to(ROOT).parts[1], str(iface)), []).append(path.name)
+    return [f"components/{slug}/docs/provides/ — interface `{iface}` has {len(names)} active "
+            f"versions ({', '.join(names)}). Keep the one in force; move each other one, "
+            "unchanged, to provides/archive/."
+            for (slug, iface), names in sorted(active.items()) if len(names) > 1]
 
 
 def answered_open_need_warnings() -> list[str]:
@@ -1917,7 +1983,7 @@ def emit_context(slug_arg: str, out: str | None, artifacts_dir: str | None = Non
                   "briefing the other members without it.", file=sys.stderr)
             skipped.append(s)
             continue
-        readings[s] = yaml.safe_load(mp.read_text(encoding="utf-8")).get(
+        readings[s] = load_yaml(mp.read_text(encoding="utf-8")).get(
             "read_before_working", {})
     slugs = [s for s in slugs if s not in skipped]
     if not slugs:
@@ -2547,6 +2613,8 @@ def main(wiring_flag: bool = False) -> int:
     for w in decided_proposal_warnings():
         print(f"  ⚠ {w}")
     for w in answered_open_need_warnings():
+        print(f"  ⚠ {w}")
+    for w in two_active_warnings():
         print(f"  ⚠ {w}")
     for w in troubleshooting_warnings():
         print(f"  ⚠ {w}")

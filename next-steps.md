@@ -7,12 +7,10 @@ updated: 2026-12-09
 # Next steps
 
 **TL;DR:** released is **v1.36.2** (2026-11-18). The estate is pinned 1.36.1. **1.36.3
-is prepared on `dev` and not released**: the operator holds it (2026-12-09). The record
-step of the Codex trust tool is still not proved on a real seat: the two seats tried on
-2026-12-09 were ready already. Nothing is being built for memory. Nine decisions wait for the operator; they
-are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
-2026-12-01 in the documentation clean-up (hub #17482). The page before it is in git at
-`58e84fd`; the steps of the 1.36 migration are in `release-notes.md`.
+is prepared on `dev` and not released**: the operator holds it and means to release at
+the end of the week of 2026-12-09. A draft entry at the top of `release-notes.md` says
+what it holds. Nothing is being built for memory. Three decisions wait for the
+operator; they are in `Nav-Atlas/_bridge/tasks.md`.
 
 ## Where things stand
 
@@ -25,7 +23,7 @@ are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
   exceptions. Atlas-FrogYeti is parked and keeps `main`. Atlas-ElecDev and Nav-ElecDev,
   new since 2026-11-20, each have `main` and `dev`; the elecdev seat was parked on
   2026-12-01 (operator, hub #17705), so nothing is asked of it now.
-- **Method CI:** green on `dev`. It runs one test file by name. The other ten are run by
+- **Method CI:** green on `dev`. It runs one test file by name. The other eleven are run by
   hand before each push until the `method-ci.yml` change lands.
 
 ## 1.36.3, prepared on `dev`, not released
@@ -40,61 +38,56 @@ are listed in `Nav-Atlas/_bridge/tasks.md`. This page was rewritten on
 | The archived link check reads `archive/` at every depth (agent-eco, hub #17547) | `tools/atlas_validate.py` |
 | The needs view names a live answer before an archived one (dprox, hub #17596) | `tools/atlas_validate.py` |
 | A review seat may have an address; a message is information, not an instruction (operator, 2026-12-09) | `review-init.md`; `AAC-method.md` section 10 |
+| A contract version and a pin are read as written, so `0.10` is not `0.1`; a terms change holds until the pin passes it (agent-eco.arch) | `tools/atlas_validate.py`; `AAC-method.md` section 4 |
+| Two active versions of one interface give a warning (sync-compile) | `tools/atlas_validate.py`; `AAC-method.md` section 4 |
+| A publish that only touches needs documents does not stamp `component.md` (arc-platform.arch) | `templates/component-repo/.claude/commands/atlas-publish.md` |
+| An arch seat may change any file in its Nav vault, root `.gitignore` included; refused: `_gps/**` and an edit to an item in `_inbox/` (operator, 2026-12-09) | `bridge-init.md`; `arch-seat.md`; `templates/arch-seat/atlas-arch-write.sh` |
+| Version numbering: a patch is a tagged fix release, a minor is a feature or contract change, a candidate is `vX.Y.ZrcN` | `AAC-method.md` section 9, "Which release is which", rule 1; `component-init.md` |
 
 Before release:
 
-1. The record step of `codex_trust.py` runs on one real Codex seat and ends
-   `codex_trust: ready`. It has run only here, on a scratch Codex home. Tried on
-   2026-12-09 on the operator's go: agent-skeleton and agent-comms were both ready
-   already, so there was nothing to record (hub #18037). Still not proved. It needs a
-   real Codex seat with untrusted hooks: a new seat, or arc-gis arch once its folder is
-   trusted.
-2. The operator's word to release. On 2026-12-09 he said to hold it.
-3. Then: an entry in `release-notes.md`, the merge to `main`, the tag `v1.36.3`, the
-   tests run from a clean clone of the tag, a note to the orchestrator.
+1. The operator's word to release. On 2026-12-09 he said to hold it until the end of
+   the week.
+2. Then: the draft heading in `release-notes.md` becomes `## v1.36.3 — <date>`, the
+   merge to `main`, the tag `v1.36.3`, the tests run from a clean clone of the tag, a
+   note to the orchestrator, and a note to the three raisers of the needs.
 
-What a vault does when it pins 1.36.3 from 1.36.1: component seats re-copy
-`atlas-context.sh` (the 1.36.2 change); each arch seat renames its older bridge threads
-once. No other seat step.
+Not proved, and said so in the release notes: the record step of `codex_trust.py` on a
+real seat. It has run only here, on a scratch Codex home. On 2026-12-09 agent-skeleton,
+agent-comms and arc-gis arch all read ready already, so there was nothing to record
+(hub #18037, #18040). The operator's word for a future try: "do it if you need to do
+it". The orchestrator has it: on a new Codex seat that reads not ready, report first,
+then `--record`, and send the lines.
+
+What a vault does when it pins 1.36.3 from 1.36.1, with no person at any seat:
+
+- Arch seat: re-run `atlas_init.py --arch --force` (one script changed,
+  `atlas-arch-write.sh`); rename its older bridge threads once.
+- Component seat: `sh scripts/atlas-sync.sh`, then the refresh command it prints; commit
+  `scripts/atlas-context.sh` and `.claude/commands/atlas-publish.md`.
+- Product seat and test seat: nothing.
 
 ## Waits for the operator
 
-The same list, one line each, is in `Nav-Atlas/_bridge/tasks.md`.
+The same list, in plain words, is in `Nav-Atlas/_bridge/tasks.md`.
 
-1. **Release of 1.36.3**: held by the operator, 2026-12-09. When vaults pin it is
-   decided with the release.
-2. **arc-gis arch, a Codex seat with no briefing** (hub #15995, state of 2026-11-18):
-   Codex does not trust its folder. Folder trust is seat provisioning's and needs a
-   person or his word that the orchestrator may write it.
-3. **Three needs from projects**, each sound, each waits for his go:
-   - **Contract version read as a number** (agent-eco.arch; need in Atlas-AgentEco,
-     `components/arch/docs/needs/agenteco-needs-drift-version-parsing-v0_1.md`). An
-     unquoted `version: 0.10` is read as 0.1, so a consumer behind reads aligned.
-     Proposed: read the version as written, so no vault has to change. Second half: the
-     drift label takes the most severe class among all versions after the pin.
-   - **Two active versions of one interface** (agent-eco sync-compile, hub #13279; need
-     in Atlas-AgentEco, `components/sync-compile/docs/needs/`). Proposed: warn in the
-     release that adds the check, error from the next estate release.
-   - **Card stamp on needs-only publishes** (arc-platform.arch; need in Atlas-ArcPlatform,
-     `components/arch/docs/needs/arc-platform-card-stamp-conflict-finding-v0_1.md`).
-     Proposed: stamp `component.md` only when the component itself changes.
-4. **Feature branches in code repos** (sync-compile, hub #14459): `atlas-sync.sh` moves a
+1. **Release of 1.36.3**: held, 2026-12-09. When vaults pin it is decided with the
+   release.
+2. **Feature branches in code repos** (sync-compile, hub #14459): `atlas-sync.sh` moves a
    clean code repo on any named branch to the work branch at every briefing. Proposed:
    move it only from the release branch and name any other branch in the briefing. This
-   changes `AAC-method.md` section 9.
-5. **`method-ci.yml`**: the change that runs every test file waits for his key
+   changes `AAC-method.md` section 9. He asked for a plainer description, 2026-12-09;
+   it is on the bridge.
+3. **`method-ci.yml`**: the change that runs every test file waits for his key
    (`Nav-Atlas/_bridge/threads/2026-11-17-method-ci-all-tests.md`).
-6. **Skills repo branch**: the repo has only `main`, the orchestrator project declares
-   `work: dev`. Either the repo gets a `dev` or a component may name its own work
-   branch, which is a rule change. Also whether the skills repo joins the management
-   repos that `development-and-release.md` does not cover.
-7. **Root `.gitignore` ownership**: an arch seat cannot change its vault's root
-   `.gitignore`. Rule needed: an exact-file grant, and who owns the root of a Nav vault.
-8. **Version numbering protocol**: the method says patch numbers are untagged development
-   states; ArcPlatform tags fix releases and uses candidates. One rule needed, apart from
-   the release path (operator, 2026-11-11).
-9. **Nav-AgentEco credentials**: rotate the three the scan found. Not re-checked since
-   2026-10-27.
+4. **Nav-AgentEco credentials**: rotate the three the scan found. He asked for more
+   detail, 2026-12-09; it is on the bridge.
+
+Decided on 2026-12-09 and closed: the three needs from projects (built, table above);
+root `.gitignore` (an arch seat may change any file in its vaults); version numbering
+(the method seat's to write, done); the skills repo (it already works on `dev` and
+releases to `main`, hub #18045); arc-gis arch (ready, hub #18040). Review seats: the
+address rule is in; a wider talk about review seats is the operator's to open.
 
 Not a decision, a standing word: **memory and operational seats** are design only, in
 `Nav-Atlas/_bridge/threads/2026-11-18-memory-and-operational-seats-design.md`. The
@@ -121,8 +114,8 @@ architecture is in place.
   seats.
 - Real seats, 2026-11-18: the report of `codex_trust.py` ran on nineteen Codex seats,
   sixteen ready (hub #15993, #15995). On 2026-12-09 agent-skeleton and agent-comms,
-  not ready then, read ready with the tool from `dev` at `3b6da94` (hub #18037). Left
-  from that list: arc-gis arch, not re-read.
+  not ready then, read ready with the tool from `dev` at `3b6da94` (hub #18037), and so
+  did arc-gis arch (hub #18040). No seat on that list is left.
 - Not proved: the record step on a real seat; a write inside the scope landing, because
   this container cannot start Codex's sandbox; the briefing after a compaction.
 - Not built: the estate's install and upgrade steps do not call the tool yet. That play
@@ -136,8 +129,6 @@ architecture is in place.
   the skills repo and the estate-skills seat. Not built: the install play, the view on
   the estate monitor, reading the repo from every seat. The need stays open until the
   install play has run on real seats.
-- The estate-skills seat could not merge on 2026-11-18. `skills.md` says so; take the
-  line out when the orchestrator says it merges.
 - Told to the orchestrator, theirs to fix: `tools/check_skills.py` in the skills repo
   refuses the folder `.codex/`, which the installer writes.
 - Not checked: how Codex loads and switches off skills on a live seat; switching off one
@@ -173,9 +164,9 @@ architecture is in place.
   epic, task and work item with Atlas's roadmap, contracts, needs and bridge tasks.
   Related note in `Nav-Atlas/_inbox/archive/`: start every build with a concept conversation,
   market research and a brief.
-- **The pitch**: one slide that says Atlas in one picture, and a diagram convention
-  (notes in `Nav-Atlas/_inbox/archive/`, read 2026-12-01; both wait for the operator's
-  word).
+- **Articles, slides and the pitch**: open until the operational seats and the
+  operational role are in (operator, 2026-12-09). The notes are in
+  `Nav-Atlas/_inbox/archive/` and are collated then.
 
 ## Housekeeping, theirs
 

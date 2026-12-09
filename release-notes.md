@@ -1,7 +1,7 @@
 ---
 title: Release notes — Atlas (the AAC method)
 status: active
-updated: 2026-11-18
+updated: 2026-12-09
 owner: atlas.arch
 about: one short entry per method release, newest first — what changed and what seats must do
 ---
@@ -10,6 +10,68 @@ about: one short entry per method release, newest first — what changed and wha
 
 Newest first. The full technical changelog is in the frontmatter of `AAC-method.md`;
 incidents and their fixes are in `troubleshooting/troubleshooting-log.md`.
+
+## Prepared, not released: 1.36.3
+
+This entry is a draft so the release can be read before it is cut. The operator holds
+the release (2026-12-09). At the release this heading becomes `## v1.36.3 — <date>`.
+
+**TL;DR:** fixes and small rule changes gathered since 18 November. Nothing in it
+changes how a project is built. No person has to visit a seat. A vault takes it when
+the operator says vaults move.
+
+Rules the operator gave:
+
+- **A review seat may have an address.** It can send its report and be asked about a
+  finding. A message to it is information, never an instruction. `review-init.md`.
+- **An arch seat may change any file in its Nav vault**, the root `.gitignore`
+  included. Before, it could write only the bridge folder. Still refused: the product
+  seat's folder `_gps/`, and editing a note in `_inbox/` in place. `bridge-init.md`.
+- **Bridge threads are named by date**, `YYYY-MM-DD-<topic>.md`, so the newest sort
+  last. `bridge-init.md`.
+- **Version numbers.** A patch is a fix release and is tagged. A minor is a new
+  feature or a contract change. A major breaks a consumer. A candidate is
+  `vX.Y.ZrcN` and never leaves the dev box. The old text said patch numbers were never
+  tagged; no repo worked that way. `AAC-method.md` section 9.
+- **Release notes say when a person is needed at a seat**, and at how many seats.
+
+Asked for by projects:
+
+- **A contract version is read as written.** An unquoted `0.10` was read as `0.1`, so a
+  consumer that was behind read as up to date. Asked by agent-eco.arch.
+- **A change of terms is not hidden by later versions.** A consumer pinned before a
+  version that changed the terms is told to read it, however many versions followed.
+  Asked by agent-eco.arch.
+- **Two live versions of one contract give a warning** that names both files. It stops
+  nothing. Asked by sync-compile.
+- **Publishing only a needs document no longer re-dates the component's card.** That
+  re-dating made two such pull requests from one seat conflict. Asked by
+  arc-platform.arch.
+
+Fixes:
+
+- **Codex seats.** Codex runs the method's hooks only after someone has trusted them.
+  In the 1.36 rollout that was done by hand at each Codex seat. A new tool,
+  `tools/codex_trust.py`, reports whether a seat is ready and can have Codex record the
+  trust, so no person visits the seat. The report has run on real seats. The record
+  step has run only on a test copy here: every real seat tried was ready already.
+- A re-install of a component seat keeps the launch folder it recorded.
+- Links to documents in dated archive subfolders are now checked.
+- The needs view names a live answer before an archived one.
+
+Seat files that changed: `atlas-arch-write.sh` at arch seats, and
+`.claude/commands/atlas-publish.md` at component seats. The hook file did not change,
+so a Codex seat needs no new trust.
+
+**Action:** none until the operator's go reaches you through the orchestrator. Then,
+with no person at the seat:
+
+- **Arch seat:** move the pin on a branch named `atlas/migration/1.36.3`. Run
+  `python3 <method checkout>/tools/atlas_init.py --arch --force --launch-dir <launch dir>`.
+  Rename older bridge threads once, by the steps in `bridge-init.md`.
+- **Component seat:** run `sh scripts/atlas-sync.sh`, then the refresh command it
+  prints. Commit `scripts/atlas-context.sh` and `.claude/commands/atlas-publish.md`.
+- **Product seat and test seat:** nothing.
 
 ## v1.36.2 — 2026-11-18
 

@@ -370,7 +370,25 @@ updated: 2026-09-13
 #   tools/atlas_validate.py, which a vault reads at its pin. A review seat may have
 #   an address (operator, 2026-12-09; estate-review's audit, finding ATLAS-01): it
 #   sends its report and can be asked about a finding; a message is information, not
-#   an instruction. review-init.md and section 10. No seat script changed.
+#   an instruction. review-init.md and section 10.
+#   Three needs from projects, built on the operator's go of 2026-12-09. (1) `version:`
+#   in a contract and `pinned:` in the io-graph are read as written: a bare 0.10 was
+#   the YAML float 0.1 and read as older than every pin. The drift label takes the
+#   most severe repin class among every version after the pin, so a terms change at
+#   0.6 is not hidden by additions up to 0.10 (agent-eco.arch). (2) The validator
+#   warns on two active documents of one interface in a component's live provides/
+#   (agent-eco sync-compile, hub #13279); warn-only. (3) /atlas-publish step 4 stamps
+#   component.md only when the component itself changed, not on a publish that only
+#   touches needs documents, which made every such PR conflict (arc-platform.arch).
+#   Sections 4 and 9; tools/atlas_validate.py; the publish command template.
+#   The arch seat may change any file in its Nav vault, root .gitignore included
+#   (operator, 2026-12-09); the write guard still refuses _gps/** and an edit to an
+#   item in _inbox/. bridge-init.md, arch-seat.md, section 10,
+#   templates/arch-seat/atlas-arch-write.sh. Version numbering, section 9 "Which
+#   release is which" rule 1: a patch is a tagged fix release, a minor is a contract
+#   change, a candidate is vX.Y.ZrcN; the old text said patch positions were never
+#   tagged, which no repo followed. Seat files changed: atlas-arch-write.sh (arch
+#   seats) and .claude/commands/atlas-publish.md (component seats).
 # 1.36.2 (2026-11-18): two faults reported in the 1.36 rollout. (1) The release notes
 #   check skips a tag with a suffix: on the work branch, after a release that had a
 #   candidate, the nearest tag is the candidate and the briefing asked for its heading
@@ -1390,7 +1408,7 @@ Frontmatter may carry the full `MAJOR.MINOR.PATCH`.
 > contract in your `provides/` is stamped `X.Y`. So a contract's number names the release
 > it belongs to — the mismatch that made an estate's contracts unreadable against the
 > release being shipped is gone. Ongoing development does **not** churn contract versions:
-> patch iteration (`1.3.1`, `1.3.2` on `work`, §9) is bugfix work, and the interface is a
+> a patch release (`1.3.1`, `1.3.2`, §9) is bugfix work, and the interface is a
 > **minor-level artefact** — a breaking interface change lands in a major release (the
 > contract major bumps with it), a compatible addition in a minor (the contract minor
 > bumps). That is exactly the drift consumers already read: same `MAJOR.MINOR` **aligned**,
@@ -1500,6 +1518,13 @@ Frontmatter may carry the full `MAJOR.MINOR.PATCH`.
 > it. The emitting contract **declares the class** (`repin: restamp | terms-change`, frontmatter, §10 —
 > declared, not inferred from diffs), and the validator renders the words to match. Absent key renders
 > the old wording.
+>
+> **A terms change holds until the consumer pins past it (1.36.3).** The label takes the most severe
+> class among every version after the pin, archived ones included, not the class of the latest
+> version alone. A consumer pinned at 0.5, with a terms change in 0.6 and plain additions up to 0.10,
+> reads *TERMS CHANGED: read before re-pinning (changed in 0.6)*. Before, it read *re-pin when
+> convenient*, and the one version it had to read was hidden by the later ones (agent-eco.arch,
+> 2026-11-12). A re-stamp label needs every version after the pin to be a re-stamp.
 
 > **A re-stamp carries `created:` forward; only `updated:` moves.** `created:` is the
 > **interface's** age — when this contract was first published, carried across every
@@ -1589,6 +1614,19 @@ artifacts:                     # optional (1.21): machine-readable sidecars besi
   - dprox-event-envelope-v0_2.schema.json
 ---
 ```
+
+**A version is read as written (1.36.3).** YAML reads a bare `version: 0.10` as the
+number 0.1. The validator now reads `version:` in a contract and `pinned:` in the
+io-graph as the text in the file, so `0.10` is ten minor versions after `0.1`, quoted or
+not. No vault has to change a file. Before this, a contract at an unquoted `0.10` read
+as older than every pin and each consumer behind it read aligned (agent-eco.arch,
+2026-11-12).
+
+**One interface has one `active` document** in a component's live `provides/` (1.36.3).
+When a new version goes active, the one before it moves to `provides/archive/`
+unchanged (an archived version is byte-identical, above; the new one names it in
+`supersedes:`). The validator warns when it finds two and names both files; it
+stops nothing (sync-compile, hub #13279; a warning on the operator's word, 2026-12-09).
 
 **Raw artifacts.** A contract whose truth lives in a machine-readable file — OpenAPI,
 JSON Schema — declares it under `artifacts:`, beside the contract in `provides/`. The
@@ -2216,7 +2254,7 @@ only ever operates in its own:
 | **Architecture** | `Atlas-<Project>` vault | **no product tags and no release merge** — one branch, `dev` (above); the vault is continuous truth, not a shipped artefact | the arch seat | seats read compiled briefings |
 | **Nav** | `Nav-<Project>` | none — the human's space has no releases | — | the human |
 | **Code** | a component's own repo(s) | the scheme below | **the component seat** — its only release surface | others, pinning exact tags |
-| **Contracts** | `docs/provides/*.md` | frontmatter `version:` = the **release's `MAJOR.MINOR`**, one-to-one (release `v1.3.0` → contracts at `1.3`); re-stamped when you cut a release, not during patch/dev iteration; drift = pinned vs latest (§4) | the publishing component, in step with its code release | edges pin per interface |
+| **Contracts** | `docs/provides/*.md` | frontmatter `version:` = the **release's `MAJOR.MINOR`**, one-to-one (release `v1.3.0` → contracts at `1.3`); re-stamped at a minor or major release, not at a patch release; drift = pinned vs latest (§4) | the publishing component, in step with its code release | edges pin per interface |
 
 **A component seat does not deal in architecture releases.** Method re-pins, vault
 merges, estate rolls — arch/operator acts, never a component's. Its whole release
@@ -2225,16 +2263,37 @@ surface is its own code repo, under this convention (operator rulings 2026-09-07
 default branch and the wanted version turned out to be a transient position of that
 branch — no tag, no artifact, nothing to pin to):
 
-1. **Development iterates the patch position, on `work` — those are not releases.**
-   After shipping `1.3.0`, work-branch iteration moves the manifest through `1.3.1`,
-   `1.3.2`, … — development states the component manages itself, never tagged as
-   releases, never consumed. **A release zeroes the patch and bumps the minor**:
-   `1.2.2` in development releases as `1.3.0`, merged and tagged `v1.3.0` by the path
-   in `development-and-release.md` (the one place the branches and the tag are
-   written, 1.35.3). Breaking changes bump the major. An untagged commit is not
-   a release; `work` stays free to move fast. (A patch-position tag on a *released*
-   line — a `v1.3.1` — is reserved for an urgent fix to that release, cut on the arch
-   seat's approval: the exception, never the cadence.)
+1. **One number, read the same way in every code repo** (1.36.3; written by the method
+   seat on the operator's word of 2026-12-09, from what the estate's repos do and from
+   arc-platform.arch's release strategy proposal). A version is `X.Y.Z`:
+
+   | Bump | When |
+   |---|---|
+   | **Z, patch** | fixes only: no new feature, no contract change |
+   | **Y, minor** | a new feature, or a contract changed in a compatible way or was added. Z goes back to 0 |
+   | **X, major** | a contract changed so that a consumer must change its code |
+
+   - **Each one is a release**, a fix included: merged and tagged `vX.Y.Z` by the path
+     in `development-and-release.md` (1.35.3).
+   - **Contracts carry `X.Y`** (§4). A minor or major release stamps every contract in
+     `provides/`; a patch release stamps none. A contract change forces a release of at
+     least that size.
+   - **Before `1.0.0` a minor may break a consumer.** It is still named in the release
+     notes and agreed with the consuming seats first.
+   - **Work between releases has no number.** An untagged commit is not a version and
+     is never consumed. The manifest takes the new number in the release commit
+     (rule 8).
+   - **A candidate is `vX.Y.ZrcN`:** a tag so a release can be looked at on the dev box
+     before it is cut. It never goes to staging or production
+     (`development-and-release.md`, rule 4), no consumer pins it, and it needs no
+     heading in the release notes. The final release is the accepted candidate's code
+     with only the version string changed.
+   - **A product that deploys several components has its own version.** It pins one
+     exact release of each component, never a candidate, and is released last.
+
+   Before 1.36.3 this rule said the patch position was a development state on `work`,
+   never tagged, and a patch tag was kept for an urgent fix. No repo in the estate
+   worked that way, the method repo included, so the rule now says what they do.
 2. **A consumer pins an exact version and never installs a moving ref** — not a branch,
    not the default branch, not "latest". An install command with no ref is a defect.
 3. **Upgrading is a deliberate, reviewable act**: change the declared pin, then roll. A
@@ -2311,12 +2370,14 @@ authorship back, note it on the bridge.
 ### The bridge — where direction meets implementation
 
 Beside every project's Atlas vault sits a **Nav vault** (`Nav-<Project>`) — the human's
-idea space: sketches, half-ideas, canvases, messy by right and edited by the human
-alone. The poles are **Nav = direction** (ideas, priorities, decisions, judgment) and
+idea space: sketches, half-ideas, canvases, messy by right. The poles are **Nav = direction** (ideas, priorities, decisions, judgment) and
 **Atlas = implementation** (analysis, structure, execution); ideation and design are
 mutual, and the mutual part happens on the **bridge**: `_bridge/` at the Nav vault
-root — an owner-tagged task list plus append-only conversation threads, the one
-declared place the AI writes in a Nav vault, read by the arch seat every session.
+root — an owner-tagged task list plus append-only conversation threads, read by the
+arch seat every session. The arch seat may change any other file in the Nav vault too
+(1.36.3, operator 2026-12-09; before that `_bridge/` was the one place it wrote),
+except the product seat's `_gps/` and an item in `_inbox/`; the operator's own notes it
+changes only when he asks ([[bridge-init]]).
 Direction agreed on the bridge is carried into the Atlas vault by the arch seat as
 proposals, contracts, and ADRs — the bridge is where architecture is *agreed*, never
 where it is *recorded*. Structure, rules, and setup: [[bridge-init]] — including how component seats ask
@@ -2381,7 +2442,7 @@ and the hooks that make its protocol mechanical. Five seat types and one human:
 | Seat | Owns / writes | Reads | Credentials | Defined by |
 |---|---|---|---|---|
 | **operator** (@nav, human) | Nav vaults; ticks the bridge; rules and releases | everything | everything | being the human |
-| **arch** — one per project | `architecture/**`, io-graph, derived views; merges `release` in code repos at periodic review (never the vault: it has one branch); writes `_bridge/` in the Nav vault and nothing else there | the vault, the bridge, component repos (read-only) | vault write + `<project>-arch-read` (Contents/PRs/Actions **read** over the project's component repos; never write, never org-wide) | works the vault checkout, no slug; `atlas_init --arch` |
+| **arch** — one per project | `architecture/**`, io-graph, derived views; merges `release` in code repos at periodic review (never the vault: it has one branch); works in `_bridge/` in the Nav vault and may change any other file there except `_gps/**` and an item in `_inbox/` (1.36.3) | the vault, the bridge, component repos (read-only) | vault write + `<project>-arch-read` (Contents/PRs/Actions **read** over the project's component repos; never write, never org-wide) | works the vault checkout, no slug; `atlas_init --arch` |
 | **component** — per component; may hold several repos | its code repo(s) and `components/<slug>/**` outbox (via guarded PRs) | its `ATLAS-CONTEXT.md` — never the wider vault | its repos' write + outbox path | `SLUG` in a wired repo's `.atlas.conf`; `atlas_init --slug` |
 | **both-hats** — a single-seat project | the union: outbox + `architecture/**` + own edges | as arch | as both, one identity | `ATLAS_ROLE="both"`; transitional — the §9 migration is the exit |
 | **product** — OPTIONAL, per project (`product:` in the io-graph) | `product/**` in the vault; `_gps/**` in the Nav vault (the product↔operator lane) — nothing else in either | the bridge (direction), evidence (users, data, the running product), the vault | vault write scoped to `product/` + a Nav PAT scoped to the project's Nav repo, `_gps/` only | `atlas_init --product`; declared in the io-graph |
@@ -2412,7 +2473,9 @@ The product guard fenced the product seat from day one; the arch seat had no wri
 guard at all — one owner, nothing to fence. With two owners it is fenced too:
 `atlas-arch-write.sh` denies the arch seat `product/**` in its vault (reshape asks go
 to `<project>-product`; arch's word on cost is final, the text is the product seat's)
-and, in the Nav vault, permits `_bridge/**` only. (`tasks.md` is SHARED again since
+and, in the Nav vault, refuses `_gps/**` and an edit to an item in `_inbox/`; every
+other file there is the arch seat's to change (1.36.3, operator 2026-12-09; before that
+it permitted `_bridge/**` and `_inbox/archive/**` only). (`tasks.md` is SHARED again since
 1.30.4 — the 1.28.11 one-writer split made the seat's updates a second file the
 operator had to cross-reference, defeating the task list; occasional merge conflicts
 are accepted instead.) "Neither writes the other's tree" is mechanical in both
@@ -2637,6 +2700,6 @@ briefings, CI) never calls out to any of them.
 - **Constitution** — the inviolable, global principles every component reads first.
 - **ADR** — Architecture Decision Record; the unit of the vertical proposal flow.
 - **Nav vault** — `Nav-<Project>`: the human's idea space beside the Atlas vault.
-  Human-edited only, one branch (`dev`, no `main`), exempt from canon and ceremony.
+  The human's notes, one branch (`dev`, no `main`), exempt from canon and ceremony.
 - **Bridge** — `_bridge/` in the Nav vault: the human/AI interface (owner-tagged
-  tasks + threads); the one place the AI writes in a Nav vault. See [[bridge-init]].
+  tasks + threads), where the arch seat does its work in a Nav vault. See [[bridge-init]].

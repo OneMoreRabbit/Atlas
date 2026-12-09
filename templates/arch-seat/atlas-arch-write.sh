@@ -3,8 +3,10 @@
 # in templates/seat-hooks.json).
 # Until the product seat existed the arch seat was unfenced in its vault — one owner,
 # nothing to fence. Now the vault can have two owners, and the boundary must hold BOTH
-# ways (orchestrator finding, Labs bring-up): the arch seat never writes product/**,
-# and in the Nav vault it writes _bridge/** and _inbox/archive/** only.
+# ways (orchestrator finding, Labs bring-up): the arch seat never writes product/**.
+# In the Nav vault it may write any file (1.36.3, operator 2026-12-09; before that
+# _bridge/** and _inbox/archive/** only), with two exceptions: _gps/** is the product
+# seat's, and an item in _inbox/ is moved to _inbox/archive/, never edited in place.
 # Refusal is exit 2 with the reason on stderr. Fail-closed on unparseable input.
 set -e
 LD=$(cd "$(dirname -- "$0")" && pwd)
@@ -35,20 +37,20 @@ check_one() {
     esac
   fi
 
-  # The Nav vault (a launch-dir sibling with _bridge/ or _inbox/ and no io-graph):
-  # _bridge/** and _inbox/archive/** (archiving a delivered item, 1.34.15) only. Items in
-  # _inbox/ itself are never edited in place.
+  # The Nav vault (a launch-dir sibling with _bridge/ or _inbox/ and no io-graph): any
+  # file (1.36.3), except _gps/** (the product seat's lane) and an item in _inbox/
+  # itself, which is never edited in place (1.34.15); _inbox/archive/** is allowed.
   for _d in "$LD"/*/; do
     [ -d "${_d}_bridge" ] || [ -d "${_d}_inbox" ] || continue
     [ -f "${_d}registry/io-graph.yml" ] && continue
     N=${_d%/}
     case "$P" in
-      "$N"/_bridge/*|*"/$N/_bridge/"*) exit 0 ;;
+      "$N"/_gps/*|*"/$N/_gps/"*)
+        deny "Atlas: _gps/** in the Nav vault belongs to the product seat (method 1.28.10). Refused: ${P#*"$N"/}." ;;
       "$N"/_inbox/archive/*|*"/$N/_inbox/archive/"*) exit 0 ;;
       "$N"/_inbox/*|*"/$N/_inbox/"*)
         deny "Atlas: _inbox/ items are delivered, never edited in place (method 1.34.15) - turn it into a task or thread in _bridge/, or move it to _inbox/archive/. Refused: ${P#*"$N"/}." ;;
-      "$N"/*|*"/$N/"*)
-        deny "Atlas: in the Nav vault the arch seat writes _bridge/** and _inbox/archive/** only (method 1.34.15). Refused: ${P#*"$N"/}." ;;
+      "$N"/*|*"/$N/"*) exit 0 ;;
     esac
   done
   exit 0

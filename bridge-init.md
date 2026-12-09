@@ -22,8 +22,15 @@ decisions, judgment) and **Atlas** (the AI side — implementation: analysis, st
 execution, memory). Ideation and design are **mutual discussion**. The **bridge** is
 where that discussion lives, durably — sessions evaporate; files persist.
 
-- The human never edits the Atlas vault. The AI never edits the Nav vault — **except
-  `_bridge/`**, the one declared exception, granted by the project owner.
+- The human never edits the Atlas vault. The arch seat works in the Nav vault in
+  `_bridge/`. It may change any other file there too (1.36.3, operator 2026-12-09:
+  "Arch seats should be able to change what it wants in Atlas and Nav"; before that it
+  wrote `_bridge/` and `_inbox/archive/` only). Three things stay:
+  - `_gps/` is the product seat's. The arch seat's write guard refuses it.
+  - An item in `_inbox/` is moved to `_inbox/archive/`, never edited. The guard refuses
+    an edit.
+  - The operator's own notes are his words. The seat changes one only when he asks.
+    Nothing checks this.
 - The bridge is where direction is *agreed*, never the system of record for
   architecture: the arch seat carries accepted direction into the Atlas vault
   (proposals, contracts, ADRs) on its side.
@@ -113,7 +120,8 @@ is the `agent-comms` component's job, not the vault's.)
 ## Setup (arch seat, one time)
 
 1. Add the Nav vault to the arch seat's repo list: **read `_bridge/` (and pointed-to
-   docs); write `_bridge/` only.**
+   docs); write in `_bridge/`**, and elsewhere in the vault by the rule at the top of
+   this page.
 2. Create `_bridge/tasks.md` (header + the two-owner rule in a comment), `threads/`,
    `archive/`. Open a first thread announcing the bridge and inviting the owner's
    first items.
@@ -163,7 +171,7 @@ awaiting-@nav / awaiting-@atlas counts, task aging, multi-human lanes.
 
 Alongside `_bridge/` (arch↔operator), a project with a product seat has `_gps/`
 (product↔operator): direction down, requirement drafts and product research up. The
-product seat writes only `_gps/`; the operator owns the rest of the Nav vault; nothing
+product seat writes only `_gps/` in the Nav vault; nothing
 in `_gps/` is a requirement until filed in the project vault's `product/requirements/`.
 
 ## The task list is shared (1.30.4 — reverting 1.28.11's split)

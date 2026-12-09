@@ -3,7 +3,7 @@ title: Skills
 status: active
 version: "1.1"
 owner: atlas.arch
-updated: 2026-11-18
+updated: 2026-12-09
 about: where a skill is written, who owns it, how it reaches a seat and how it changes
 ---
 
@@ -14,12 +14,12 @@ the estate skills repo and is owned by the estate-skills seat. The estate direct
 says which seat gets which skill, and the operator switches each one on or off there.
 The estate installs them. Atlas does not install skills.
 
-**What exists, 2026-11-18.**
+**What exists** (2026-11-18, except where a later date is given).
 
-- The skills repo exists: `OneMoreRabbit/estate-skills`, private, one branch, `main`.
-  It holds no skill and has no tag yet.
-- The estate-skills seat exists and answers on the hub. It cannot merge yet: its first
-  merge was refused by its agent program's permission check. That is with the operator.
+- The skills repo exists: `OneMoreRabbit/estate-skills`, private. It works like every
+  component repo: work on `dev`, release to `main` by pull request and tag. Releases
+  v0.1.0 and v0.1.1 are out (orchestrator, hub #18045, 2026-12-09).
+- The estate-skills seat exists, answers on the hub and merges.
 - The register and the operator's switches are on the development directory only.
 - The install play is not built.
 

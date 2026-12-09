@@ -153,8 +153,8 @@ so declare it only once the vault actually conforms.
    bullets, then run the generator. The guard checks the timeline is current on every PR.
 10. **Open the bridge** (1.7+). Owner renames `Dev-<Project>` → `Nav-<Project>`; the
    arch seat creates `_bridge/` (tasks + threads) per [`bridge-init.md`](bridge-init.md)
-   and adds the Nav vault to its reading list (write `_bridge/` only, read what tasks
-   point at).
+   and adds the Nav vault to its reading list (write in `_bridge/`, read what tasks
+   point at; other files by the rule in `bridge-init.md`).
 11. **Re-install the seat hooks** (1.9+). Any seat whose agent launches outside the repo
    re-runs `atlas_init` with `--launch-dir "$HOME/work"`, then `--verify` — until that
    passes, the local write guard is not running (decisions/0002).

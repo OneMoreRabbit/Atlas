@@ -164,16 +164,16 @@ Read [[AAC-method]] in full once; this brief is the operational checklist.
 
    **Releasing your software** (AAC-method §9, "Which release is which"): your ONLY
    release surface is your own code repo — method re-pins, vault merges and estate
-   rolls are never yours. On `work`, iterate the patch position freely (`1.3.1`,
-   `1.3.2` — development states, never tagged, never consumed). **A release zeroes the
-   patch and bumps the minor**: `1.2.2` releases as `1.3.0`, merged and tagged `v1.3.0`
+   rolls are never yours. A version is `X.Y.Z` (1.36.3). **A fix, or a change that
+   alters no contract, bumps the patch**: `1.3.1`. **A contract change bumps the minor
+   and zeroes the patch**: `1.4.0`. Each is a release, merged and tagged `vX.Y.Z`
    by the path in `development-and-release.md` (the one page for branches, tags and
    what staging and production run). Breaking changes bump the major; `0.x`
    is pilot-only; `1.0.0` is the first generally consumable release. An untagged
    commit is not a release, and no consumer may be told to install from a branch.
    (Your `provides/` contracts carry your release's `MAJOR.MINOR`, one-to-one (§4): cut
-   `v1.3.0` and stamp every published contract `1.3`. Don't churn them during patch/dev
-   iteration — a patch is a bugfix; a contract moves only when you cut a minor or major.
+   `v1.3.0` and stamp every published contract `1.3`. A patch release leaves them
+   alone — a patch is a bugfix; a contract moves only when you cut a minor or major.
    So a contract's number always names the release it ships in.)
 
    **The development cycle** (1.26.7): (1) review architecture → (2) examine your

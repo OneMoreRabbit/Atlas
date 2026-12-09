@@ -94,6 +94,18 @@ with tempfile.TemporaryDirectory() as tmp:
                 rc = atlas_init.fire_write(f'sh "{ld}/{guard}"', rt["sample_write"], path, ld)
                 expect(rc == want, f"{role} guard, {name} payload, {key} path: exit {rc}")
 
+    # The arch seat in its Nav vault (1.36.3): any file, except the product seat's _gps/
+    # and an item in _inbox/ itself.
+    ld, nav = Path(tmp) / "arch", Path(tmp) / "arch" / "Nav-Demo"
+    (nav / "_bridge").mkdir(parents=True)
+    rt = table["runtimes"]["claude"]
+    for want, rel in ((0, "_bridge/tasks.md"), (0, ".gitignore"), (0, "ideas/note.md"),
+                      (0, "_inbox/archive/item.md"), (2, "_inbox/item.md"),
+                      (2, "_gps/draft.md")):
+        rc = atlas_init.fire_write(f'sh "{ld}/atlas-arch-write.sh"', rt["sample_write"],
+                                   (nav / rel).as_posix(), ld)
+        expect(rc == want, f"arch guard, Nav vault, {rel}: exit {rc}")
+
 if fails:
     sys.exit("seat hooks: " + "; ".join(fails))
 print("seat hooks: table complete, payload shapes read, guards allow and refuse for",

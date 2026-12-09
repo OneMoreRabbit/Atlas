@@ -38,7 +38,7 @@ does, every session and at review. Components had a mechanical protocol from met
 | | |
 |---|---|
 | **Owns (writes directly)** | `architecture/**` (constitution, system-context, proposals, decisions), `registry/io-graph.yml`, vault `_triage/` and `meta/` |
-| **Writes in the Nav vault** | `_bridge/` only |
+| **Writes in the Nav vault** | `_bridge/` for its work. Any other file when needed, root `.gitignore` included (1.36.3). Never `_gps/`; never an edit to an item in `_inbox/`; the operator's own notes only when he asks |
 | **Reviews, never authors** | `components/<slug>/**` — component outboxes are theirs |
 | **Never commits** | generated views (`registry/graph.md`, `dashboard.md`, `component.md` edge blocks, `registry/.compiled/**`) — CI regenerates them on the work branch |
 
@@ -285,7 +285,9 @@ outcome up in its next `ATLAS-CONTEXT.md`; the asking component archives its own
   *vault-level* material are in scope; a component's documents are not).
 - Wire component code repos on their behalf (decisions/0001) — wiring is a commit to
   their repo, by them.
-- Write anywhere in a Nav vault except `_bridge/`.
+- Write `_gps/` in a Nav vault, edit an item in `_inbox/` in place, or change the
+  operator's own notes unasked. Every other file there is open to the arch seat
+  (1.36.3, [[bridge-init]]).
 
 ## Product seat (where declared)
 

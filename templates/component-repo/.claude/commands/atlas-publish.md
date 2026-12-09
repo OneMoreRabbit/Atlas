@@ -13,7 +13,9 @@ Publish this session's Atlas outputs. Work in the vault clone at $ATLAS_VAULT (d
    arch seat, never `to: nav`. An address the book does not list is refused at write.
 3. Changed shared architecture? Do NOT edit the constitution — raise an ADR in
    architecture/proposals/NNNN-title.md, `status: proposed`, `affects: […]`.
-4. Stamp `updated:` in components/<name>/component.md.
+4. Component itself changed (a contract, or the text of its card)? Stamp `updated:` in
+   components/<name>/component.md. A publish that only adds, resolves or archives a
+   needs document does not stamp it: needs documents carry their own dates.
 5. Validate AS A CHECK ONLY:
    python .atlas-method/tools/atlas_validate.py "$ATLAS_VAULT"
    A non-zero exit means fix the problem before publishing. Do not commit anything yet.

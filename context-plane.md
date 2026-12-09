@@ -51,7 +51,8 @@ what it prints and the code it exits with are how Atlas reaches into the session
 
 *(An arch seat has no slug and works the vault directly: `SessionStart` runs
 `atlas-arch-context.sh` (`--emit-arch-context`), `Stop` runs the arch alignment gate, and
-`PreToolUse` runs `atlas-arch-write.sh`, which refuses `product/**`. A product seat and a
+`PreToolUse` runs `atlas-arch-write.sh`, which refuses `product/**` in the Atlas vault
+and, in the Nav vault, `_gps/**` and an edit to an item in `_inbox/`. A product seat and a
 test seat have the same three, with their own scripts.)*
 
 ## Reorientation is a source, not a separate hook
