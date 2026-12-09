@@ -1029,10 +1029,14 @@ ARTIFACT_TABLE_HEAD = ("| Artifact | Version | Bytes | sha256 | Provider path | 
 def contract_at_pin(provides_dir: Path, interface: str, pinned: str):
     """-> (path, version, note) — the contract file for `interface` at `pinned`.
 
-    Resolution rule (explicit): on an exact MAJOR.MINOR match, the live folder wins
-    over archive/. If the pin is gone entirely, fall back to the newest **live**
-    version with a note (drift the session must see); archive/ is consulted for the
-    fallback only when the live folder has no candidate at all.
+    Resolution rule (explicit): the pin is matched on the FULL version as written
+    (1.36.3: with 2.9.3 and 2.9.4 both live, a consumer pinned at 2.9.4 was briefed on
+    2.9.3, the first file with the same MAJOR.MINOR; agent-comms, hub #18341). A pin
+    written as MAJOR.MINOR names no patch, so it takes the newest live file of that
+    MAJOR.MINOR. The live folder wins over archive/. If the pin is gone entirely, fall
+    back to the newest **live** version with a note (drift the session must see);
+    archive/ is consulted for the fallback only when the live folder has no candidate
+    at all.
     """
     def scan(folder: Path):
         out = []
@@ -1048,21 +1052,39 @@ def contract_at_pin(provides_dir: Path, interface: str, pinned: str):
     live, archived = scan(provides_dir), scan(provides_dir / "archive")
     if not live and not archived:
         return None, None, f"no contract file for `{interface}` under {provides_dir}"
-    want = version_tuple(pinned)[:2]
-    for p, ver in live:
-        if version_tuple(ver)[:2] == want:
-            return p, ver, ""
-    # An exact match that exists ONLY under archive/ is never returned silently
-    # (1.29.2, AgentEco: a consumer was briefed on an archived, superseded copy after a
+    def padded(v):
+        vt = version_tuple(v)
+        return vt + (0,) * (3 - len(vt))
+
+    want = padded(pinned)
+    two_part = len(version_tuple(pinned)) <= 2
+
+    def at_pin(found):
+        exact = [c for c in found if padded(c[1]) == want]
+        if not exact and two_part:
+            exact = [c for c in found if padded(c[1])[:2] == want[:2]]
+        return max(exact, key=lambda c: version_tuple(c[1])) if exact else None
+
+    hit = at_pin(live)
+    if hit:
+        return hit[0], hit[1], ""
+    # A match that exists ONLY under archive/ is never returned silently (1.29.2,
+    # AgentEco: a consumer was briefed on an archived, superseded copy after a
     # component split moved the live contract — wrong text, wrong provider, everything
     # reported aligned). The archived text is shown, loudly, so the session can act.
-    for p, ver in archived:
-        if version_tuple(ver)[:2] == want:
-            return p, ver, (f"ARCHIVED COPY — `{interface}` {ver} here is superseded and the "
-                            "live contract is NOT in this folder: the provider has likely "
-                            "moved (read registry/io-graph.yml for the current provider) or "
-                            "the version was retired. Do not build against this text without "
-                            "confirming where the live contract now lives.")
+    hit = at_pin(archived)
+    if hit and live:
+        newest = max(live, key=lambda c: version_tuple(c[1]))[1]
+        return hit[0], hit[1], (f"ARCHIVED COPY — this is `{interface}` {hit[1]}, the version "
+                                f"you pin, and the provider has archived it. The live "
+                                f"version here is {newest}. Read what changed and re-pin "
+                                "deliberately.")
+    if hit:
+        return hit[0], hit[1], (f"ARCHIVED COPY — `{interface}` {hit[1]} here is superseded and the "
+                                "live contract is NOT in this folder: the provider has likely "
+                                "moved (read registry/io-graph.yml for the current provider) or "
+                                "the version was retired. Do not build against this text without "
+                                "confirming where the live contract now lives.")
     p, ver = max(live or archived, key=lambda c: version_tuple(c[1]))
     note = f"pinned {pinned} not found — showing latest {ver}; re-pin deliberately"
     if not live:
